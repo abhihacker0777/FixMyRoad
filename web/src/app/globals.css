@@ -1,0 +1,144 @@
+:root {
+  --fixmyroad-saffron: #ff9933;
+  --fixmyroad-navy: #0b2545;
+  --fixmyroad-green: #138808;
+  --fixmyroad-ashoka: #000080;
+}
+
+html,
+body {
+  min-height: 100vh;
+  color: var(--fixmyroad-navy);
+  background: #f4f6f9;
+}
+
+html[data-gov-theme='contrast'],
+html[data-gov-theme='contrast'] body {
+  background: #000000 !important;
+  color: #ffff00 !important;
+}
+
+html[data-gov-theme='contrast'] .card,
+html[data-gov-theme='contrast'] header,
+html[data-gov-theme='contrast'] .bg-white,
+html[data-gov-theme='contrast'] .bg-light {
+  background-color: #111111 !important;
+  color: #ffff00 !important;
+  border-color: #ffff00 !important;
+}
+
+html[data-gov-theme='contrast'] a,
+html[data-gov-theme='contrast'] .text-secondary,
+html[data-gov-theme='contrast'] .text-navy {
+  color: #ffff00 !important;
+}
+
+html[data-gov-theme='blue'] header {
+  border-bottom-color: #003366 !important;
+}
+
+html[data-gov-theme='blue'] .gov-utility-bar,
+html[data-gov-theme='blue'] .gov-nav-bar {
+  background: #003366 !important;
+}
+
+.gov-utility-bar {
+  background: #1b2a4a;
+}
+
+.gov-header-bg {
+  background:
+    radial-gradient(circle at 90% 20%, rgba(255, 153, 51, 0.08), transparent 45%),
+    radial-gradient(circle at 10% 80%, rgba(19, 136, 8, 0.06), transparent 45%), #ffffff;
+}
+
+.gov-nav-bar {
+  background: #0b2545;
+}
+
+.gov-stat-strip {
+  background: linear-gradient(90deg, #b8297a 0%, #177870 55%, #0b2545 100%);
+}
+
+.gov-section-title {
+  border-left: 4px solid var(--fixmyroad-saffron);
+  padding-left: 0.75rem;
+}
+
+.bg-navy {
+  background-color: var(--fixmyroad-navy) !important;
+}
+
+.text-navy {
+  color: var(--fixmyroad-navy) !important;
+}
+
+.text-saffron {
+  color: var(--fixmyroad-saffron) !important;
+}
+
+.bg-saffron {
+  background-color: var(--fixmyroad-saffron) !important;
+}
+
+.text-govgreen {
+  color: var(--fixmyroad-green) !important;
+}
+
+.btn-gov-green {
+  background-color: var(--fixmyroad-green);
+  border-color: var(--fixmyroad-green);
+  color: #ffffff;
+}
+
+.btn-gov-green:hover {
+  background-color: #0f6b06;
+  border-color: #0f6b06;
+  color: #ffffff;
+}
+
+.tricolor-bar {
+  display: flex;
+  height: 6px;
+  width: 100%;
+}
+
+.hero-banner {
+  background: linear-gradient(135deg, #0b2545 0%, #13315c 60%, #17233c 100%);
+}
+
+.card-hover {
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.card-hover:hover {
+  transform: translateY(-2px);
+}
+
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.fade-slide-up {
+  animation: fadeSlideUp 0.3s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

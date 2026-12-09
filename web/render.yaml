@@ -1,0 +1,12 @@
+services:
+  - type: worker
+    name: fixmyroad-sla-worker
+    runtime: docker
+    dockerfilePath: ./web/Dockerfile.worker
+    dockerContext: ./web
+  - type: web
+    name: fixmyroad-ai-service
+    runtime: docker
+    dockerfilePath: ./ai/Dockerfile
+    dockerContext: ./ai
+    healthCheckPath: /health

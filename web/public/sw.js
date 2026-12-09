@@ -1,0 +1,64 @@
+const CACHE_NAME = 'fixmyroad-shell-v3';
+const APP_SHELL = ['/', '/report', '/track', '/about', '/map', '/offline', '/manifest.webmanifest'];
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL)));
+  self.skipWaiting();
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches
+      .keys()
+      .then((keys) =>
+        Promise.all(
+          keys
+            .filter((key) => key.startsWith('fixmyroad-') && key !== CACHE_NAME)
+            .map((key) => caches.delete(key))
+        )
+      )
+      .then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener('message', (event) => {
+  if (event.data?.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
+});
+
+self.addEventListener('fetch', (event) => {
+  if (event.request.method !== 'GET') return;
+  const url = new URL(event.request.url);
+  if (url.origin !== self.location.origin || url.pathname.startsWith('/api/')) return;
+  event.respondWith(
+    fetch(event.request)
+      .then((response) => {
+        if (response.ok && event.request.mode === 'navigate') {
+          const copy = response.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+        }
+        return response;
+      })
+      .catch(async () => {
+        const cached = await caches.match(event.request);
+        if (cached) return cached;
+        if (event.request.mode === 'navigate') {
+          return (await caches.match('/offline')) || caches.match('/');
+        }
+        return Response.error();
+      })
+  );
+});
+
+self.addEventListener('sync', (event) => {
+  if (event.tag === 'fixmyroad-complaints') {
+    event.waitUntil(
+      self.clients
+        .matchAll()
+        .then((clients) =>
+          clients.forEach((client) => client.postMessage({ type: 'FLUSH_OFFLINE_QUEUE' }))
+        )
+    );
+  }
+});

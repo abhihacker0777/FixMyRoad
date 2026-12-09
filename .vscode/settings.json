@@ -1,0 +1,4 @@
+{
+    "deepscan.enable": true,
+    "prisma.pinToPrisma6": true
+}
