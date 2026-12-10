@@ -11,12 +11,12 @@ export const aiAnalysisSchema = z.object({
 
 export type AiAnalysis = z.infer<typeof aiAnalysisSchema>;
 
-export async function analyzeRoadImage(file: File): Promise<AiAnalysis> {
+export async function analyzeRoadImage(imageBuffer: Buffer, mimeType: string): Promise<AiAnalysis> {
   if (!env.GEMINI_API_KEY) {
     throw new Error('GEMINI_API_KEY is not configured');
   }
   const ai = new GoogleGenAI({ apiKey: env.GEMINI_API_KEY });
-  const bytes = Buffer.from(await file.arrayBuffer()).toString('base64');
+  const bytes = imageBuffer.toString('base64');
 
   const response = await ai.models.generateContent({
     model: 'gemini-3.5-flash-lite',
@@ -26,7 +26,7 @@ export async function analyzeRoadImage(file: File): Promise<AiAnalysis> {
         parts: [
           {
             inlineData: {
-              mimeType: file.type,
+              mimeType,
               data: bytes
             }
           },

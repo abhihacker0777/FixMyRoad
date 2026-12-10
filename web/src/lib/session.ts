@@ -33,11 +33,19 @@ export async function signSessionToken(user: SessionUser): Promise<string> {
     .sign(getKey());
 }
 
+const VALID_ROLES = new Set<UserRole>(['CITIZEN', 'OFFICER', 'ADMIN', 'SUPER_ADMIN']);
+
 export async function verifySessionToken(token: string | undefined): Promise<SessionUser | null> {
   if (!token) return null;
   try {
-    const { payload } = await jwtVerify(token, getKey());
-    if (!payload.sub || typeof payload.role !== 'string') return null;
+    const { payload } = await jwtVerify(token, getKey(), { algorithms: ['HS256'] });
+    if (
+      !payload.sub ||
+      typeof payload.role !== 'string' ||
+      !VALID_ROLES.has(payload.role as UserRole)
+    ) {
+      return null;
+    }
     return {
       id: payload.sub,
       email: typeof payload.email === 'string' ? payload.email : null,

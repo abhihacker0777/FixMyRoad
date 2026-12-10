@@ -50,19 +50,18 @@ export const AiVerificationBanner: React.FC<AiVerificationBannerProps> = ({
       >
         <div className="d-flex align-items-center justify-content-between mb-2">
           <div className="d-flex align-items-center gap-2">
-            <FontAwesomeIcon icon={faRotate} spin style={{ color: '#F9C36A' }} />
+            <FontAwesomeIcon icon={faRotate} spin style={{ color: '#F9C36A' }} aria-hidden="true" />
             <div>
               <div className="small text-uppercase fw-bold" style={{ color: '#F9C36A' }}>
-                Official Road Surface Vision Engine
+                AI Road Photo Check
               </div>
-              <div className="fw-bold">Inspecting Road Hazard &amp; Damage Severity...</div>
+              <div className="fw-bold">Checking your road photo...</div>
             </div>
           </div>
-          <span className="badge fmr-badge-amber">Realtime AI</span>
+          <span className="badge fmr-badge-amber">Instant AI Check</span>
         </div>
         <p className="small mb-0 text-light">
-          Checking for asphalt voids, surface cracks, standing water, and assessing statutory SLA
-          priority.
+          Looking for potholes, cracks, or standing water to set repair urgency.
         </p>
       </div>
     );
@@ -74,23 +73,23 @@ export const AiVerificationBanner: React.FC<AiVerificationBannerProps> = ({
     return (
       <div className="alert alert-danger border-2 rounded-3 p-4 mb-0">
         <div className="d-flex align-items-start gap-3">
-          <FontAwesomeIcon icon={faShieldHalved} className="fs-4 mt-1" />
+          <FontAwesomeIcon icon={faShieldHalved} className="fs-4 mt-1" aria-hidden="true" />
           <div className="flex-grow-1">
-            <h5 className="fw-bold mb-1">Photo Not Recognized as Road Hazard</h5>
+            <h5 className="fw-bold mb-1">We couldn&apos;t spot road damage in this photo</h5>
             <p className="small mb-3">
               {analysis.rejectionReason ||
-                'Please capture a clear photo of the damaged road surface, pothole, or waterlogging.'}
+                'Take a clear photo showing the pothole, crack, or flooded road.'}
             </p>
             <div className="d-flex flex-wrap gap-2">
               <button type="button" onClick={onRetake} className="btn btn-sm btn-danger">
-                Retake Photo
+                Take Another Photo
               </button>
               <button
                 type="button"
                 onClick={onProceedManual}
                 className="btn btn-sm btn-outline-dark"
               >
-                Proceed Manually
+                Fill Out Form Yourself
               </button>
             </div>
           </div>
@@ -103,28 +102,28 @@ export const AiVerificationBanner: React.FC<AiVerificationBannerProps> = ({
     return (
       <div className="alert alert-warning border-2 rounded-3 p-4 mb-0">
         <div className="d-flex align-items-start gap-3">
-          <FontAwesomeIcon icon={faTriangleExclamation} className="fs-4 mt-1" />
+          <FontAwesomeIcon icon={faTriangleExclamation} className="fs-4 mt-1" aria-hidden="true" />
           <div className="flex-grow-1">
             <h5 className="fw-bold mb-1">
-              Nearby Active Grievance Found ({analysis.existingComplaintCode})
+              Someone Already Reported This Spot ({analysis.existingComplaintCode})
             </h5>
             <p className="small mb-3">
-              A similar hazard was already reported within {analysis.duplicateDistanceMeters ?? 50}
-              m.
+              Another person reported similar damage within {analysis.duplicateDistanceMeters ?? 50}{' '}
+              meters.
             </p>
             <div className="d-flex flex-wrap gap-2">
               <Link
                 href={`/track/${analysis.existingComplaintCode}`}
                 className="btn btn-sm fmr-btn-olive"
               >
-                Track Existing Grievance
+                View Existing Report
               </Link>
               <button
                 type="button"
                 onClick={onProceedManual}
                 className="btn btn-sm btn-outline-dark"
               >
-                Continue Anyway
+                Submit a New Report
               </button>
             </div>
           </div>
@@ -137,15 +136,15 @@ export const AiVerificationBanner: React.FC<AiVerificationBannerProps> = ({
     <div className="card fmr-card shadow-sm">
       <div className="card-header fmr-card-header d-flex justify-content-between align-items-center">
         <span className="small fw-bold d-flex align-items-center gap-2">
-          <FontAwesomeIcon icon={faCheckCircle} style={{ color: '#F9C36A' }} />
-          Road Hazard Verified ({analysis.confidenceScore}% confidence)
+          <FontAwesomeIcon icon={faCheckCircle} style={{ color: '#F9C36A' }} aria-hidden="true" />
+          Road Damage Confirmed ({analysis.confidenceScore}% match)
         </span>
         <span className="badge fmr-badge-amber">{analysis.severity}</span>
       </div>
       <div className="card-body">
         <p className="small mb-3" style={{ color: '#2B313B' }}>
-          <strong>Detected:</strong> {analysis.hazardType} ({analysis.roadEstimatedHierarchy}) —{' '}
-          {analysis.technicalSummary}
+          <strong>What we found:</strong> {analysis.hazardType} ({analysis.roadEstimatedHierarchy})
+          — {analysis.technicalSummary}
         </p>
         <div className="d-flex flex-wrap gap-2">
           {onAutonomousFile && (
@@ -155,15 +154,15 @@ export const AiVerificationBanner: React.FC<AiVerificationBannerProps> = ({
               disabled={autonomousLoading}
               className="btn btn-sm fmr-btn-olive"
             >
-              <FontAwesomeIcon icon={faWandMagicSparkles} className="me-1" />
-              {autonomousLoading ? 'Filing...' : 'Auto-Fill & Continue'}
+              <FontAwesomeIcon icon={faWandMagicSparkles} className="me-1" aria-hidden="true" />
+              {autonomousLoading ? 'Submitting...' : 'Auto-Fill & Submit Report'}
             </button>
           )}
           <button type="button" onClick={onProceedManual} className="btn btn-sm btn-outline-dark">
-            Continue Step-by-Step
+            Edit Details Yourself
           </button>
           <button type="button" onClick={onRetake} className="btn btn-sm btn-outline-secondary">
-            Retake
+            Retake Photo
           </button>
         </div>
       </div>

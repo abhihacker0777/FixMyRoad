@@ -45,26 +45,26 @@ export const GovtNav: React.FC = () => {
   ];
 
   const officerLinks = [
-    { to: '/authority', label: 'My Queue', icon: faClipboardList },
-    { to: '/authority/map', label: 'Field Map', icon: faMapPin },
-    { to: '/authority/resolved', label: 'Completed Work', icon: faCheckSquare },
-    { to: '/authority/scorecard', label: 'My SLA Score', icon: faAward },
-    { to: '/authority/settings', label: 'Settings', icon: faGear }
+    { to: '/authority', label: t('nav_my_queue'), icon: faClipboardList },
+    { to: '/authority/map', label: t('nav_field_map'), icon: faMapPin },
+    { to: '/authority/resolved', label: t('nav_completed_work'), icon: faCheckSquare },
+    { to: '/authority/scorecard', label: t('nav_my_sla_score'), icon: faAward },
+    { to: '/authority/settings', label: t('nav_settings'), icon: faGear }
   ];
 
   const adminLinks = [
-    { to: '/admin', label: 'Overview', icon: faChartBar },
-    { to: '/admin/complaints', label: 'All Complaints', icon: faClipboardList },
-    { to: '/admin/escalations', label: 'Breach Monitor', icon: faExclamationTriangle },
-    { to: '/admin/leaderboard', label: 'Leaderboard', icon: faTrophy },
-    { to: '/admin/sla-rules', label: 'SLA Rules', icon: faGear },
-    { to: '/admin/audit', label: 'Audit Log', icon: faBookOpen },
-    { to: '/admin/settings', label: 'Settings', icon: faGear }
+    { to: '/admin', label: t('nav_overview'), icon: faChartBar },
+    { to: '/admin/complaints', label: t('nav_all_complaints'), icon: faClipboardList },
+    { to: '/admin/escalations', label: t('nav_breach_monitor'), icon: faExclamationTriangle },
+    { to: '/admin/leaderboard', label: t('nav_leaderboard'), icon: faTrophy },
+    { to: '/admin/sla-rules', label: t('nav_sla_rules'), icon: faGear },
+    { to: '/admin/audit', label: t('nav_audit_log'), icon: faBookOpen },
+    { to: '/admin/settings', label: t('nav_settings'), icon: faGear }
   ];
 
   const superAdminLinks = [
-    { to: '/admin', label: 'Super Admin', icon: faShieldHalved },
-    { to: '/admin/settings', label: 'Settings', icon: faGear }
+    { to: '/admin', label: t('nav_super_admin'), icon: faShieldHalved },
+    { to: '/admin/settings', label: t('nav_settings'), icon: faGear }
   ];
 
   const navLinks = isOfficer
@@ -76,11 +76,11 @@ export const GovtNav: React.FC = () => {
         : citizenLinks;
 
   const portalLabel = isOfficer
-    ? 'Local Officer Login'
+    ? t('portal_officer')
     : isAdmin
       ? user?.role === 'SUPER_ADMIN'
-        ? 'Super Admin'
-        : 'State Login'
+        ? t('portal_super_admin')
+        : t('portal_state')
       : null;
 
   const handleLogout = async () => {
@@ -91,7 +91,7 @@ export const GovtNav: React.FC = () => {
 
   return (
     <nav
-      className="fmr-nav-bar navbar navbar-expand-lg navbar-dark py-0 border-bottom"
+      className="fmr-nav-bar navbar navbar-expand-lg navbar-dark py-0 border-bottom sticky-top shadow-sm"
       style={{ borderColor: '#D99B4E' }}
       aria-label="Primary navigation"
     >
@@ -138,69 +138,37 @@ export const GovtNav: React.FC = () => {
 
           <div className="d-flex align-items-center gap-2 my-1">
             {isAuthenticated && user ? (
-              <div className="dropdown">
+              <div className="d-flex align-items-center gap-2">
+                <span className="badge fmr-badge-steel px-2 py-1">
+                  <FontAwesomeIcon icon={faUser} className="me-1" aria-hidden="true" />
+                  {user.name?.split(' ')[0] || user.username || user.email || user.role}
+                </span>
                 <button
                   type="button"
-                  data-bs-toggle="dropdown"
-                  aria-expanded="false"
-                  className="btn btn-sm btn-outline-light dropdown-toggle d-flex align-items-center gap-2 fw-semibold"
+                  onClick={handleLogout}
+                  className="btn btn-sm fmr-btn-gold fw-semibold"
                 >
-                  <FontAwesomeIcon icon={faUser} aria-hidden="true" />
-                  <span>
-                    {user.name?.split(' ')[0] || user.username || user.email || user.role}
-                  </span>
+                  <FontAwesomeIcon icon={faRightFromBracket} className="me-1" aria-hidden="true" />
+                  {t('sign_out_btn')}
                 </button>
-                <ul className="dropdown-menu dropdown-menu-end shadow-sm small">
-                  <li className="px-3 py-2 border-bottom">
-                    <div className="fw-bold">{user.name || user.username || user.email}</div>
-                    <div className="text-secondary text-uppercase" style={{ fontSize: '0.7rem' }}>
-                      {user.role} {user.email ? `· ${user.email}` : ''}
-                    </div>
-                  </li>
-                  {navLinks.slice(0, 4).map((item) => (
-                    <li key={item.to}>
-                      <Link href={item.to} className="dropdown-item">
-                        <FontAwesomeIcon icon={item.icon} className="me-2" aria-hidden="true" />
-                        {item.label}
-                      </Link>
-                    </li>
-                  ))}
-                  <li>
-                    <hr className="dropdown-divider" />
-                  </li>
-                  <li>
-                    <button
-                      type="button"
-                      onClick={handleLogout}
-                      className="dropdown-item text-danger fw-semibold"
-                    >
-                      <FontAwesomeIcon
-                        icon={faRightFromBracket}
-                        className="me-2"
-                        aria-hidden="true"
-                      />
-                      Sign Out
-                    </button>
-                  </li>
-                </ul>
               </div>
             ) : (
               <>
                 <Link
-                  href="/auth/login?portal=officer"
-                  title="Field Officer & Engineer Portal Login"
+                  href="/auth/login?portal=citizen"
+                  title="Citizen Grievance Portal Sign-In"
                   className="btn btn-sm btn-outline-light fw-semibold"
                 >
-                  <FontAwesomeIcon icon={faShieldHalved} className="me-1" aria-hidden="true" />
-                  Officer Login
+                  <FontAwesomeIcon icon={faUser} className="me-1" aria-hidden="true" />
+                  {t('citizen_login_btn')}
                 </Link>
                 <Link
-                  href="/auth/login?portal=admin"
-                  title="State Command Control Login"
+                  href="/auth/login?portal=official"
+                  title="Official Officer & State Command Login"
                   className="btn btn-sm fmr-btn-gold fw-semibold"
                 >
-                  <FontAwesomeIcon icon={faRightToBracket} className="me-1" aria-hidden="true" />
-                  State Login
+                  <FontAwesomeIcon icon={faShieldHalved} className="me-1" aria-hidden="true" />
+                  {t('official_login_btn')}
                 </Link>
               </>
             )}

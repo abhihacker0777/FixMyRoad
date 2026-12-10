@@ -13,8 +13,8 @@ export async function validateAndSanitizeImage(rawBuffer: Buffer): Promise<{
     throw new Error('Invalid image file signature. Only JPG, PNG, and WebP are allowed.');
   }
 
-  // Strip all EXIF metadata & re-encode cleanly via sharp
-  const sanitized = await sharp(rawBuffer)
+  // Strip all EXIF metadata & re-encode cleanly via sharp (bounded against pixel-bomb DoS)
+  const sanitized = await sharp(rawBuffer, { limitInputPixels: 25_000_000 })
     .rotate()
     .resize({ width: 1600, withoutEnlargement: true })
     .jpeg({ quality: 85 })

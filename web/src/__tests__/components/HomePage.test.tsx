@@ -9,9 +9,11 @@ vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: vi.fn(), refresh: vi.fn() })
 }));
 
+import en from '@/locales/en.json';
+
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
-    t: (k: string) => k,
+    t: (k: string) => (en as Record<string, string>)[k] ?? k,
     i18n: { language: 'en', changeLanguage: vi.fn() }
   })
 }));
@@ -24,7 +26,7 @@ describe('HomePage', () => {
         <HomePage />
       </QueryClientProvider>
     );
-    expect(screen.getByText(/Report a road hazard/i)).toBeInTheDocument();
-    expect(screen.getByText(/Statutory Citizen Charter SLA Matrix/i)).toBeInTheDocument();
+    expect(screen.getByText(/Report a broken road/i)).toBeInTheDocument();
+    expect(screen.getByText(/Citizen Charter Repair Deadlines/i)).toBeInTheDocument();
   });
 });

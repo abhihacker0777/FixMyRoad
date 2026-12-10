@@ -1,8 +1,11 @@
+import { fileTypeFromBuffer } from 'file-type';
 import { NextResponse } from 'next/server';
 import { analyzeRoadImage } from '@/lib/gemini';
 import { getRequestId, logger } from '@/lib/logger';
 import { allowRequest } from '@/lib/rateLimit';
 import { getSessionUser } from '@/lib/session';
+
+const ALLOWED_IMAGE_MIMES = new Set(['image/jpeg', 'image/png', 'image/webp']);
 
 export async function POST(request: Request) {
   const reqId = getRequestId(request);
@@ -12,7 +15,7 @@ export async function POST(request: Request) {
   }
 
   const ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'local';
-  if (!(await allowRequest(`ai:${ip}`, 10, 60))) {
+  if (!(await allowRequest(`ai:${user.id}:${ip}`, 10, 60))) {
     return NextResponse.json({ error: 'Too many AI requests' }, { status: 429 });
   }
 
@@ -22,8 +25,17 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Provide an image under 10 MB.' }, { status: 400 });
   }
 
+  const rawBuffer = Buffer.from(await file.arrayBuffer());
+  const detected = await fileTypeFromBuffer(rawBuffer);
+  if (!detected || !ALLOWED_IMAGE_MIMES.has(detected.mime)) {
+    return NextResponse.json(
+      { error: 'Only JPG, PNG, and WebP images are allowed.' },
+      { status: 400 }
+    );
+  }
+
   try {
-    const analysis = await analyzeRoadImage(file);
+    const analysis = await analyzeRoadImage(rawBuffer, detected.mime);
     return NextResponse.json({ analysis }, { headers: { 'x-request-id': reqId } });
   } catch (err) {
     logger.warn(

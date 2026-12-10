@@ -53,22 +53,22 @@ const ESCALATION_HIERARCHY = [
   {
     level: 0,
     title: 'Junior Engineer (Civil) / Ward Field Officer',
-    action: 'Initial assessment & field repair contractor assignment within 4 hours.'
+    action: 'Checks the report and assigns a repair crew within 4 hours.'
   },
   {
     level: 1,
     title: 'Assistant Executive Engineer (Sub-Division)',
-    action: 'Triggered when Level 0 fails to complete work within statutory SLA.'
+    action: 'Takes over if the local officer misses the repair deadline.'
   },
   {
     level: 2,
     title: 'Superintending Engineer (Circle/District)',
-    action: 'Triggered upon second breach. Direct disciplinary notice to field units.'
+    action: 'Takes over after a second missed deadline and warns the field team.'
   },
   {
     level: 3,
     title: 'Chief Engineer / Municipal Commissioner',
-    action: 'Highest statutory tier. Direct review at State Secretariat & RTI audit.'
+    action: 'Final step. State leaders review the delay and log it for public record.'
   }
 ];
 
@@ -94,7 +94,7 @@ export default function AdminSlaRulesPage() {
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify(payload)
       });
-      if (!res.ok) throw new Error('Failed to save SLA rule');
+      if (!res.ok) throw new Error('Could not save this deadline rule. Please try again.');
     },
     onSuccess: () => {
       setEditingId(null);
@@ -108,33 +108,36 @@ export default function AdminSlaRulesPage() {
     <AdminShell>
       <div className="container py-4" style={{ maxWidth: '1040px' }}>
         <div className="mb-4">
-          <div className="small text-uppercase fw-bold mb-1" style={{ color: '#D99B4E' }}>
-            <FontAwesomeIcon icon={faSliders} className="me-2" />
-            Statutory Governance Charters
+          <div
+            className="small text-uppercase fw-bold mb-1"
+            style={{ color: 'var(--fmr-ochre-text)' }}
+          >
+            <FontAwesomeIcon icon={faSliders} className="me-2" aria-hidden="true" />
+            Repair Deadline Rules
           </div>
           <h1 className="h2 fw-bold mb-1" style={{ color: '#2B313B' }}>
-            Service Level Agreement (SLA) &amp; Escalation Matrix
+            Repair Deadlines &amp; Escalation Steps
           </h1>
           <p className="small text-secondary mb-0">
-            Mandated turnaround deadlines as notified under the Public Services Guarantee Act.
+            Official time limits for fixing roads under the Public Services Guarantee Act.
           </p>
         </div>
 
         {/* Turnaround Deadlines by Road Class & Severity */}
         <div className="card fmr-card shadow-sm mb-4">
           <div className="card-header fmr-card-header fw-bold small">
-            Turnaround Deadlines by Road Class &amp; Severity
+            Repair Deadlines by Road Type and Urgency
           </div>
           <div className="table-responsive">
             <table className="table table-hover align-middle mb-0 small">
               <thead className="fmr-table-head">
                 <tr>
-                  <th>Road Classification</th>
-                  <th className="text-danger">Critical</th>
-                  <th style={{ color: '#D99B4E' }}>High</th>
-                  <th style={{ color: '#5E7186' }}>Medium</th>
-                  <th>Low</th>
-                  <th>Initial Nodal Officer</th>
+                  <th scope="col">Road Type</th>
+                  <th scope="col">Critical</th>
+                  <th scope="col">High</th>
+                  <th scope="col">Medium</th>
+                  <th scope="col">Low</th>
+                  <th scope="col">First Officer in Charge</th>
                 </tr>
               </thead>
               <tbody>
@@ -142,7 +145,7 @@ export default function AdminSlaRulesPage() {
                   <tr key={r.road}>
                     <td className="fw-bold">{r.road}</td>
                     <td className="fw-bold text-danger">{r.critical}</td>
-                    <td className="fw-bold" style={{ color: '#D99B4E' }}>
+                    <td className="fw-bold" style={{ color: 'var(--fmr-amber-text)' }}>
                       {r.high}
                     </td>
                     <td className="fw-bold" style={{ color: '#5E7186' }}>
@@ -160,7 +163,7 @@ export default function AdminSlaRulesPage() {
         {/* Automated 4-Tier Escalation Hierarchy */}
         <div className="card fmr-card shadow-sm mb-4">
           <div className="card-header fmr-card-header fw-bold small">
-            Automated 4-Tier Escalation Hierarchy
+            What Happens When a Deadline Is Missed (4 Steps)
           </div>
           <div className="card-body d-flex flex-column gap-3">
             {ESCALATION_HIERARCHY.map((h) => (
@@ -188,30 +191,30 @@ export default function AdminSlaRulesPage() {
         {/* Configurable Database SLA Rules */}
         <div className="card fmr-card shadow-sm">
           <div className="card-header fmr-card-header fw-semibold small">
-            Configurable Database SLA Rules ({rules.length})
+            Custom Repair Deadlines ({rules.length})
           </div>
           <div className="table-responsive">
             <table className="table table-hover align-middle mb-0 small">
               <thead className="fmr-table-head">
                 <tr>
-                  <th>Road Category</th>
-                  <th>Severity</th>
-                  <th>Resolution Deadline (Hrs)</th>
-                  <th>Warning Alert (Hrs)</th>
-                  <th>Action</th>
+                  <th scope="col">Road Type</th>
+                  <th scope="col">Urgency</th>
+                  <th scope="col">Fix Within (Hours)</th>
+                  <th scope="col">Warning Time (Hours)</th>
+                  <th scope="col">Edit</th>
                 </tr>
               </thead>
               <tbody>
                 {isLoading ? (
                   <tr>
                     <td colSpan={5} className="text-secondary py-3">
-                      Loading SLA rules...
+                      Loading deadline rules...
                     </td>
                   </tr>
                 ) : rules.length === 0 ? (
                   <tr>
                     <td colSpan={5} className="text-secondary py-3">
-                      No SLA rules found in database.
+                      No deadline rules are set up yet.
                     </td>
                   </tr>
                 ) : (
@@ -265,14 +268,14 @@ export default function AdminSlaRulesPage() {
                                 })
                               }
                             >
-                              Save
+                              Save Rule
                             </button>
                             <button
                               type="button"
                               className="btn btn-sm btn-secondary"
                               onClick={() => setEditingId(null)}
                             >
-                              Cancel
+                              Cancel Editing
                             </button>
                           </div>
                         ) : (
@@ -285,7 +288,7 @@ export default function AdminSlaRulesPage() {
                               setWarnHours(r.warningHours);
                             }}
                           >
-                            Edit
+                            Edit Rule
                           </button>
                         )}
                       </td>

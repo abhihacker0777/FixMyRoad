@@ -14,11 +14,13 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { SuperAdminPanel } from '@/components/SuperAdminPanel';
 import { AdminShell } from '@/shells/AdminShell';
 import { useAuthStore } from '@/stores/authStore';
 
 export default function AdminPage() {
+  const { t } = useTranslation();
   const user = useAuthStore((s) => s.user);
   const isSuperAdmin = user?.role === 'SUPER_ADMIN';
 
@@ -85,21 +87,19 @@ export default function AdminPage() {
         >
           <div>
             <div className="small text-uppercase fw-bold mb-1" style={{ color: '#F9C36A' }}>
-              State Administration &amp; Inter-Agency Desk
+              {t('admin_desk')}
             </div>
-            <h1 className="h3 fw-bold mb-1">State Road Grievance &amp; SLA Dashboard</h1>
-            <p className="small mb-0 text-light">
-              Real-time inter-agency monitoring of NHAI, State PWDs, and Municipal Corporations.
-            </p>
+            <h1 className="h3 fw-bold mb-1">{t('admin_title')}</h1>
+            <p className="small mb-0 text-light">{t('admin_subtitle')}</p>
           </div>
           <div className="d-flex flex-wrap gap-2">
             <Link href="/admin/escalations" className="btn btn-sm btn-danger fw-semibold">
               <FontAwesomeIcon icon={faCircleExclamation} className="me-1" />
-              Breach Monitor
+              {t('nav_breach_monitor')}
             </Link>
             <Link href="/admin/leaderboard" className="btn btn-sm fmr-btn-gold fw-semibold">
               <FontAwesomeIcon icon={faTrophy} className="me-1" />
-              Leaderboard
+              {t('nav_leaderboard')}
             </Link>
             <button
               type="button"
@@ -111,7 +111,7 @@ export default function AdminPage() {
               className="btn btn-sm btn-outline-light fw-semibold"
             >
               <FontAwesomeIcon icon={faRotate} className="me-1" />
-              Refresh
+              {t('admin_refresh')}
             </button>
           </div>
         </div>
@@ -120,17 +120,8 @@ export default function AdminPage() {
         <div className="alert alert-warning d-flex align-items-start gap-3 mb-4">
           <FontAwesomeIcon icon={faShieldHalved} className="fs-5 mt-1" />
           <div className="small">
-            <div className="fw-bold text-uppercase mb-1">
-              Hierarchical Escalation Protocol Enforced
-            </div>
-            When a citizen reports a grievance, it is{' '}
-            <strong>routed directly to the competent Local Authority &amp; Field Engineer</strong>.
-            Grievances are{' '}
-            <strong>
-              only escalated to this Command Center if the local authority fails to resolve them
-              within statutory SLA deadlines
-            </strong>
-            .
+            <div className="fw-bold text-uppercase mb-1">{t('admin_protocol_title')}</div>
+            {t('admin_protocol_body')}
           </div>
         </div>
 
@@ -138,33 +129,21 @@ export default function AdminPage() {
         <div className="row g-3 mb-4">
           {[
             [
-              'Escalated to Command Center',
+              t('admin_kpi_escalated'),
               escalatedCount,
-              'Action Required: Local authority SLA exceeded',
+              t('admin_kpi_escalated_note'),
               faFire,
               '#dc2626'
             ],
+            [t('admin_kpi_local'), localActiveCount, t('admin_kpi_local_note'), faUsers, '#5E7186'],
             [
-              'Active in Local Authority',
-              localActiveCount,
-              'Under field engineer care within SLA',
-              faUsers,
-              '#5E7186'
-            ],
-            [
-              'National SLA Rate',
+              t('admin_kpi_rate'),
               `${metricsQuery.data?.slaCompliancePercent ?? 100}%`,
-              'Inter-agency compliance average',
+              t('admin_kpi_rate_note'),
               faShieldHalved,
               '#2B313B'
             ],
-            [
-              'Verified Closures',
-              resolved,
-              'Citizen-inspected completions',
-              faCircleCheck,
-              '#4B5D2A'
-            ]
+            [t('admin_kpi_closed'), resolved, t('admin_kpi_closed_note'), faCircleCheck, '#4B5D2A']
           ].map(([label, val, note, icon, color]) => (
             <div key={String(label)} className="col-6 col-lg-3">
               <div className="card fmr-card shadow-sm h-100">
@@ -195,15 +174,11 @@ export default function AdminPage() {
           {[
             [
               '/admin/complaints',
-              'Command Center Queue',
-              `${escalatedCount} escalated cases requiring HQ action`
+              t('admin_qa_queue'),
+              `${escalatedCount} ${t('admin_qa_queue_sub')}`
             ],
-            [
-              '/admin/sla-rules',
-              'Statutory SLA Matrix',
-              'Turnaround deadlines & 4-tier escalation hierarchy'
-            ],
-            ['/admin/audit', 'National Audit Trail', 'Tamper-evident legal ledger']
+            ['/admin/sla-rules', t('admin_qa_sla'), t('admin_qa_sla_sub')],
+            ['/admin/audit', t('admin_qa_audit'), t('admin_qa_audit_sub')]
           ].map(([href, title, sub]) => (
             <div key={String(href)} className="col-md-4">
               <Link
@@ -230,11 +205,11 @@ export default function AdminPage() {
           <div className="col-lg-6">
             <div className="card fmr-card shadow-sm h-100">
               <div className="card-header fmr-card-header fw-semibold small">
-                SLA Breach &amp; Escalation Monitor
+                {t('admin_monitor_title')}
               </div>
               <div className="card-body">
                 {escalatedCount === 0 ? (
-                  <p className="text-secondary small mb-0">No active SLA breaches.</p>
+                  <p className="text-secondary small mb-0">{t('admin_no_breaches')}</p>
                 ) : (
                   <ul className="list-group list-group-flush small">
                     {escalationsQuery.data?.escalations.map((item) => (
@@ -260,7 +235,7 @@ export default function AdminPage() {
           <div className="col-lg-6">
             <div className="card fmr-card shadow-sm h-100">
               <div className="card-header fmr-card-header fw-semibold small">
-                Authority SLA Leaderboard
+                {t('admin_lb_title')}
               </div>
               <div className="card-body">
                 {(leaderboardQuery.data?.leaderboard ?? []).map((row) => (

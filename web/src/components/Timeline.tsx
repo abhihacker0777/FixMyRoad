@@ -27,17 +27,15 @@ export const Timeline: React.FC<{ logs: AuditLogItem[] }> = ({ logs }) => {
   };
 
   const getLabel = (action: string) => {
-    if (action === 'CREATED') return 'Complaint Filed by Citizen';
+    if (action === 'CREATED') return 'Citizen submitted this report';
     if (action.includes('ESCALATED_LEVEL_1'))
-      return 'Auto-Escalated to Assistant Executive Engineer (AEE)';
-    if (action.includes('ESCALATED_LEVEL_2'))
-      return 'Auto-Escalated to Superintending Engineer (SE)';
-    if (action.includes('ESCALATED_LEVEL_3'))
-      return 'Auto-Escalated to Chief Engineer / Commissioner';
-    if (action === 'STATUS_IN_PROGRESS') return 'Work Order Dispatched & Repair In Progress';
-    if (action === 'STATUS_RESOLVED') return 'Repair Work Completed with Evidence';
-    if (action === 'CITIZEN_VERIFIED') return 'Citizen Confirmed Resolution';
-    if (action === 'CITIZEN_REOPENED') return 'Citizen Reopened Complaint';
+      return 'Moved up to Assistant Executive Engineer (AEE)';
+    if (action.includes('ESCALATED_LEVEL_2')) return 'Moved up to Superintending Engineer (SE)';
+    if (action.includes('ESCALATED_LEVEL_3')) return 'Moved up to Chief Engineer / Commissioner';
+    if (action === 'STATUS_IN_PROGRESS') return 'Crew assigned and repair started';
+    if (action === 'STATUS_RESOLVED') return 'Crew finished the repair and added a photo';
+    if (action === 'CITIZEN_VERIFIED') return 'Citizen confirmed the road is fixed';
+    if (action === 'CITIZEN_REOPENED') return 'Citizen reopened this report';
     return action.replace(/_/g, ' ');
   };
 
@@ -71,17 +69,17 @@ export const Timeline: React.FC<{ logs: AuditLogItem[] }> = ({ logs }) => {
                     </div>
                   )}
                   {details.reason && (
-                    <div className="small fw-semibold" style={{ color: '#D99B4E' }}>
-                      Reason: {details.reason}
+                    <div className="small fw-semibold" style={{ color: 'var(--fmr-amber-text)' }}>
+                      Why: {details.reason}
                     </div>
                   )}
                   {details.rating && (
-                    <div className="small fw-bold" style={{ color: '#F09B54' }}>
+                    <div className="small fw-bold" style={{ color: 'var(--fmr-amber-text)' }}>
                       Rating: {details.rating}/5
                     </div>
                   )}
                   <span className="small" style={{ color: '#5E7186' }}>
-                    Actor: {log.actorType} {log.actorId ? `(${log.actorId})` : ''}
+                    Updated by: {log.actorType} {log.actorId ? `(${log.actorId})` : ''}
                   </span>
                 </div>
               </div>

@@ -4,14 +4,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Workbox } from 'workbox-window';
 import { deleteOfflineDraft, getOfflineDrafts } from '@/lib/idb';
 
-interface BeforeInstallPromptEvent extends Event {
-  prompt: () => Promise<void>;
-  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
-}
-
 export function ServiceWorkerRegister() {
   const [updateReady, setUpdateReady] = useState(false);
-  const [installEvent, setInstallEvent] = useState<BeforeInstallPromptEvent | null>(null);
   const [syncedCount, setSyncedCount] = useState(0);
   const wbRef = useRef<Workbox | null>(null);
 
@@ -24,11 +18,6 @@ export function ServiceWorkerRegister() {
       wbRef.current = wb;
       void wb.register().catch(() => undefined);
     }
-
-    const handleInstallPrompt = (e: Event) => {
-      e.preventDefault();
-      setInstallEvent(e as BeforeInstallPromptEvent);
-    };
 
     const flushOfflineDrafts = async () => {
       if (!navigator.onLine) return;
@@ -63,18 +52,19 @@ export function ServiceWorkerRegister() {
       if (synced > 0) setSyncedCount(synced);
     };
 
-    window.addEventListener('beforeinstallprompt', handleInstallPrompt);
-    window.addEventListener('online', () => {
+    const handleOnline = () => {
       void flushOfflineDrafts();
-    });
+    };
+
+    window.addEventListener('online', handleOnline);
     void flushOfflineDrafts();
 
     return () => {
-      window.removeEventListener('beforeinstallprompt', handleInstallPrompt);
+      window.removeEventListener('online', handleOnline);
     };
   }, []);
 
-  if (!updateReady && !installEvent && syncedCount === 0) return null;
+  if (!updateReady && syncedCount === 0) return null;
 
   return (
     <div
@@ -95,31 +85,6 @@ export function ServiceWorkerRegister() {
             className="btn-close btn-close-white btn-sm"
             aria-label="Close"
             onClick={() => setSyncedCount(0)}
-          />
-        </div>
-      )}
-
-      {installEvent && (
-        <div
-          className="alert shadow d-flex align-items-center gap-2 mb-0"
-          style={{ backgroundColor: '#2B313B', color: '#ffffff' }}
-          role="status"
-        >
-          <span className="small">Install FixMyRoad app for offline reporting.</span>
-          <button
-            type="button"
-            className="btn btn-sm fmr-btn-gold fw-semibold"
-            onClick={() => {
-              void installEvent.prompt().then(() => setInstallEvent(null));
-            }}
-          >
-            Install
-          </button>
-          <button
-            type="button"
-            className="btn-close btn-close-white btn-sm"
-            aria-label="Dismiss"
-            onClick={() => setInstallEvent(null)}
           />
         </div>
       )}

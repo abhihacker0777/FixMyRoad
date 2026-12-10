@@ -60,12 +60,12 @@ export const Step4Confirm: React.FC<Step4ConfirmProps> = ({ onSuccess, onBack })
         complaint?: { complaintCode: string; slaDeadline: string; status: string };
       };
       if (!res.ok || !data.complaint) {
-        setErrorMsg(data.error ?? 'Could not submit grievance.');
+        setErrorMsg(data.error ?? 'We could not send your report. Please try again.');
       } else {
         onSuccess(data.complaint);
       }
     } catch {
-      setErrorMsg('Network error submitting grievance.');
+      setErrorMsg('Could not connect to the internet. Check your connection and try again.');
     } finally {
       setSubmitting(false);
     }
@@ -74,10 +74,10 @@ export const Step4Confirm: React.FC<Step4ConfirmProps> = ({ onSuccess, onBack })
   return (
     <div>
       <h2 className="h5 fw-bold mb-1" style={{ color: '#2B313B' }}>
-        Step 4: Review &amp; Submit Statutory Grievance
+        Step 4: Review and send your report
       </h2>
       <p className="small mb-3" style={{ color: '#5C636E' }}>
-        Confirm the evidence, location, and SLA tier before filing.
+        Check your photo, location, and details before you send your report.
       </p>
 
       <div className="card fmr-card mb-3">
@@ -86,7 +86,7 @@ export const Step4Confirm: React.FC<Step4ConfirmProps> = ({ onSuccess, onBack })
             <div className="mb-3">
               <img
                 src={draft.photoDataUrl}
-                alt="Road hazard evidence"
+                alt="Photo of the road problem"
                 className="img-fluid rounded border"
                 style={{ maxHeight: '160px', objectFit: 'cover' }}
               />
@@ -94,17 +94,17 @@ export const Step4Confirm: React.FC<Step4ConfirmProps> = ({ onSuccess, onBack })
           )}
           <div className="row g-2">
             <div className="col-sm-6">
-              <strong>Category:</strong> {draft.category}
+              <strong>Problem:</strong> {draft.category}
             </div>
             <div className="col-sm-6">
-              <strong>Severity:</strong>{' '}
+              <strong>Urgency:</strong>{' '}
               <span className="badge fmr-badge-amber">{draft.severity}</span>
             </div>
             <div className="col-sm-6">
               <strong>Road Type:</strong> {draft.roadCategory}
             </div>
             <div className="col-sm-6">
-              <strong>Coordinates:</strong> {(draft.latitude ?? 28.6139).toFixed(4)},{' '}
+              <strong>Map pin:</strong> {(draft.latitude ?? 28.6139).toFixed(4)},{' '}
               {(draft.longitude ?? 77.209).toFixed(4)}
             </div>
             <div className="col-12">
@@ -112,7 +112,7 @@ export const Step4Confirm: React.FC<Step4ConfirmProps> = ({ onSuccess, onBack })
             </div>
             {draft.description && (
               <div className="col-12">
-                <strong>Description:</strong> {draft.description}
+                <strong>Details:</strong> {draft.description}
               </div>
             )}
           </div>
@@ -123,7 +123,8 @@ export const Step4Confirm: React.FC<Step4ConfirmProps> = ({ onSuccess, onBack })
 
       {savedOffline && (
         <div className="alert alert-info small">
-          You are offline. Draft saved locally in IndexedDB and will sync when online.
+          You are offline. We saved your report on your device and will send it automatically when
+          you are back online.
         </div>
       )}
 
@@ -131,7 +132,7 @@ export const Step4Confirm: React.FC<Step4ConfirmProps> = ({ onSuccess, onBack })
 
       <div className="d-flex justify-content-between mt-3">
         <button type="button" className="btn btn-outline-secondary" onClick={onBack}>
-          ← Back
+          ← Back to details
         </button>
         <button
           type="button"
@@ -139,7 +140,7 @@ export const Step4Confirm: React.FC<Step4ConfirmProps> = ({ onSuccess, onBack })
           disabled={submitting}
           onClick={handleSubmit}
         >
-          {submitting ? 'Filing Grievance…' : 'Submit Official Grievance'}
+          {submitting ? 'Sending report…' : 'Send report'}
         </button>
       </div>
     </div>

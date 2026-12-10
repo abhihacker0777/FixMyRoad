@@ -35,7 +35,13 @@ export default function OfficerScorecardPage() {
   const slaRate = total > 0 ? Math.round((onTime / total) * 100) : 0;
   const grade = slaRate >= 90 ? 'A+' : slaRate >= 75 ? 'A' : slaRate >= 60 ? 'B' : 'C';
   const gradeColor =
-    slaRate >= 90 ? '#4B5D2A' : slaRate >= 75 ? '#2B313B' : slaRate >= 60 ? '#D99B4E' : '#dc2626';
+    slaRate >= 90
+      ? '#4B5D2A'
+      : slaRate >= 75
+        ? '#2B313B'
+        : slaRate >= 60
+          ? 'var(--fmr-amber-text)'
+          : '#dc2626';
 
   return (
     <OfficerShell>
@@ -47,12 +53,12 @@ export default function OfficerScorecardPage() {
         >
           <div>
             <div className="small text-uppercase fw-bold mb-1" style={{ color: '#F9C36A' }}>
-              <FontAwesomeIcon icon={faChartColumn} className="me-1" />
-              Personal Performance Metrics
+              <FontAwesomeIcon icon={faChartColumn} className="me-1" aria-hidden="true" />
+              Your Repair Record
             </div>
-            <h1 className="h3 fw-bold mb-1">My SLA Scorecard</h1>
+            <h1 className="h3 fw-bold mb-1">Your On-Time Scorecard</h1>
             <p className="small mb-0 text-light">
-              Statutory compliance metrics for {user?.name ?? user?.username ?? 'Field Officer'}
+              On-time repair record for {user?.name ?? user?.username ?? 'Field Officer'}
             </p>
           </div>
           <div className="bg-white text-dark rounded-3 px-4 py-3 text-center shadow-sm">
@@ -65,17 +71,17 @@ export default function OfficerScorecardPage() {
             <div className="display-5 fw-bold mb-0" style={{ color: gradeColor }}>
               {grade}
             </div>
-            <div className="small text-secondary">{slaRate}% compliance</div>
+            <div className="small text-secondary">{slaRate}% on time</div>
           </div>
         </div>
 
         {/* 4 KPI Cards */}
         <div className="row g-3 mb-4">
           {[
-            ['Total Assigned', total, '#2B313B'],
-            ['Resolved', resolved, '#4B5D2A'],
-            ['SLA Breached', breached, '#dc2626'],
-            ['On-Time Rate', `${slaRate}%`, '#D99B4E']
+            ['Assigned to You', total, '#2B313B'],
+            ['Fixed', resolved, '#4B5D2A'],
+            ['Past Deadline', breached, '#dc2626'],
+            ['On-Time Rate', `${slaRate}%`, 'var(--fmr-amber-text)']
           ].map(([label, value, color]) => (
             <div key={String(label)} className="col-6 col-lg-3">
               <div className="card fmr-card shadow-sm">
@@ -95,8 +101,13 @@ export default function OfficerScorecardPage() {
           <div className="card-body">
             <div className="d-flex justify-content-between align-items-center mb-2">
               <span className="fw-bold small">
-                <FontAwesomeIcon icon={faBullseye} className="me-2" style={{ color: '#F09B54' }} />
-                SLA Compliance Rate
+                <FontAwesomeIcon
+                  icon={faBullseye}
+                  className="me-2"
+                  style={{ color: 'var(--fmr-amber-text)' }}
+                  aria-hidden="true"
+                />
+                On-Time Repair Rate
               </span>
               <span className="h5 fw-bold mb-0" style={{ color: gradeColor }}>
                 {slaRate}%
@@ -105,13 +116,18 @@ export default function OfficerScorecardPage() {
             <div className="progress mb-2" style={{ height: '14px' }}>
               <div
                 className="progress-bar"
+                role="progressbar"
+                aria-label="On-Time Repair Rate"
+                aria-valuenow={slaRate}
+                aria-valuemin={0}
+                aria-valuemax={100}
                 style={{ width: `${slaRate}%`, backgroundColor: gradeColor }}
               />
             </div>
             <div className="d-flex justify-content-between small text-secondary fw-semibold">
               <span>0%</span>
-              <span style={{ color: '#D99B4E' }}>60% threshold</span>
-              <span style={{ color: '#4B5D2A' }}>90% target</span>
+              <span style={{ color: 'var(--fmr-amber-text)' }}>60% minimum</span>
+              <span style={{ color: '#4B5D2A' }}>90% goal</span>
               <span>100%</span>
             </div>
           </div>
@@ -120,8 +136,13 @@ export default function OfficerScorecardPage() {
         {/* Category-wise Breakdown */}
         <div className="card fmr-card shadow-sm">
           <div className="card-header fmr-card-header fw-semibold small">
-            <FontAwesomeIcon icon={faBolt} className="me-2" style={{ color: '#F9C36A' }} />
-            Category-wise Breakdown
+            <FontAwesomeIcon
+              icon={faBolt}
+              className="me-2"
+              style={{ color: '#F9C36A' }}
+              aria-hidden="true"
+            />
+            Repairs by Problem Type
           </div>
           <div className="card-body d-flex flex-column gap-3">
             {['POTHOLE', 'CRACK', 'WATERLOGGING', 'BROKEN_SURFACE', 'CAVE_IN'].map((cat) => {
@@ -140,13 +161,21 @@ export default function OfficerScorecardPage() {
                     </span>
                   </div>
                   <div className="progress" style={{ height: '8px' }}>
-                    <div className="progress-bar fmr-progress-bar" style={{ width: `${pct}%` }} />
+                    <div
+                      className="progress-bar fmr-progress-bar"
+                      role="progressbar"
+                      aria-label={cat.replace('_', ' ')}
+                      aria-valuenow={pct}
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                      style={{ width: `${pct}%` }}
+                    />
                   </div>
                 </div>
               );
             })}
             {complaints.length === 0 && (
-              <p className="small text-secondary mb-0">No category data available yet.</p>
+              <p className="small text-secondary mb-0">No repairs recorded yet.</p>
             )}
           </div>
         </div>

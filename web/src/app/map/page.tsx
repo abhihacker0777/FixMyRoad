@@ -3,6 +3,8 @@
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { CustomSelect } from '@/components/CustomSelect';
 import { CitizenShell } from '@/shells/CitizenShell';
 
 type RegionRow = {
@@ -16,6 +18,7 @@ type RegionRow = {
 };
 
 export default function PublicMapSummaryPage() {
+  const { t } = useTranslation();
   const [selectedState, setSelectedState] = useState('ALL');
   const { data } = useQuery({
     queryKey: ['region-summary'],
@@ -37,61 +40,59 @@ export default function PublicMapSummaryPage() {
         <div className="d-flex justify-content-between align-items-center mb-4">
           <div>
             <h1 className="h2 fw-bold mb-1" style={{ color: '#2B313B' }}>
-              State &amp; District Hazard Summary
+              {t('map_title')}
             </h1>
-            <p className="text-secondary small mb-0">
-              District-level hazard counts. Exact citizen addresses are kept private.
+            <p className="small mb-0" style={{ color: 'var(--fmr-slate)' }}>
+              {t('map_sub')}
             </p>
           </div>
           <Link href="/" className="btn btn-outline-dark btn-sm">
-            Back to Portal
+            {t('back_to_portal')}
           </Link>
         </div>
 
         <div className="card fmr-card shadow-sm mb-4">
           <div className="card-body p-4">
             <label className="form-label fw-semibold" htmlFor="stateFilter">
-              Filter by State / Union Territory
+              Filter by State or Union Territory
             </label>
-            <select
-              id="stateFilter"
-              className="form-select"
-              style={{ maxWidth: 320 }}
-              value={selectedState}
-              onChange={(e) => setSelectedState(e.target.value)}
-            >
-              <option value="ALL">All States &amp; UTs</option>
-              {states.map((s) => (
-                <option key={s} value={s}>
-                  {s}
-                </option>
-              ))}
-            </select>
+            <div style={{ maxWidth: 320 }}>
+              <CustomSelect
+                id="stateFilter"
+                ariaLabel="Filter by State or Union Territory"
+                value={selectedState}
+                onChange={setSelectedState}
+                options={[
+                  { value: 'ALL', label: 'All States & UTs' },
+                  ...states.map((s) => ({ value: s, label: s }))
+                ]}
+              />
+            </div>
           </div>
         </div>
 
         <div className="card fmr-card shadow-sm">
           <div className="card-header fmr-card-header fw-semibold small">
-            District-wise Active Road Grievances
+            Open Road Reports by District
           </div>
           <div className="table-responsive">
             <table className="table table-hover align-middle mb-0 small">
               <thead className="fmr-table-head">
                 <tr>
-                  <th>State</th>
-                  <th>District</th>
-                  <th>Total</th>
-                  <th>Critical</th>
-                  <th>High</th>
-                  <th>Medium</th>
-                  <th>Low</th>
+                  <th scope="col">State</th>
+                  <th scope="col">District</th>
+                  <th scope="col">Total</th>
+                  <th scope="col">Critical</th>
+                  <th scope="col">High</th>
+                  <th scope="col">Medium</th>
+                  <th scope="col">Low</th>
                 </tr>
               </thead>
               <tbody>
                 {filtered.length === 0 ? (
                   <tr>
                     <td colSpan={7} className="text-secondary py-3">
-                      No active road hazards reported.
+                      No one has reported an open road problem here yet.
                     </td>
                   </tr>
                 ) : (

@@ -21,25 +21,34 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   if (!complaint) {
     return NextResponse.json({ error: 'Complaint not found' }, { status: 404 });
   }
+  if (complaint.status !== 'RESOLVED') {
+    return NextResponse.json(
+      { error: 'Feedback is only allowed after the repair is marked completed.' },
+      { status: 409 }
+    );
+  }
 
-  const updated = await prisma.complaint.update({
-    where: { id },
-    data: {
-      citizenRating: parsed.data.rating,
-      citizenFeedback: parsed.data.comment ?? null,
-      citizenVerified: parsed.data.rating >= 3,
-      status: parsed.data.rating >= 3 ? 'VERIFIED' : complaint.status
-    }
-  });
-
-  await prisma.auditLog.create({
-    data: {
-      complaintId: id,
-      action: 'VERIFIED',
-      actorType: 'CITIZEN',
-      actorId: user.id,
-      details: JSON.stringify({ rating: parsed.data.rating })
-    }
+  const isConfirmed = parsed.data.verified ?? parsed.data.rating >= 3;
+  const updated = await prisma.$transaction(async (tx) => {
+    const row = await tx.complaint.update({
+      where: { id },
+      data: {
+        citizenRating: parsed.data.rating,
+        citizenFeedback: parsed.data.comment ?? null,
+        citizenVerified: isConfirmed,
+        status: isConfirmed ? 'VERIFIED' : 'IN_PROGRESS'
+      }
+    });
+    await tx.auditLog.create({
+      data: {
+        complaintId: id,
+        action: isConfirmed ? 'CITIZEN_VERIFIED' : 'CITIZEN_REOPENED',
+        actorType: 'CITIZEN',
+        actorId: user.id,
+        details: JSON.stringify({ rating: parsed.data.rating, verified: isConfirmed })
+      }
+    });
+    return row;
   });
 
   return NextResponse.json({ complaint: updated });

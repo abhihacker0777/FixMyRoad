@@ -1,23 +1,23 @@
 'use client';
 
+import { faLock, faShieldHalved, faUser } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faLock, faShieldHalved } from '@fortawesome/free-solid-svg-icons';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import React, { Suspense, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { CitizenShell } from '@/shells/CitizenShell';
 import { useAuthStore, type PortalUser } from '@/stores/authStore';
 
-type PortalRole = 'citizen' | 'officer' | 'admin';
-
 function LoginContent() {
+  const { t } = useTranslation();
   const router = useRouter();
   const searchParams = useSearchParams();
-  const initialPortal = (searchParams.get('portal') as PortalRole) || 'citizen';
+  const rawPortal = searchParams.get('portal') || 'citizen';
+  const isOfficial = rawPortal === 'official' || rawPortal === 'officer' || rawPortal === 'admin';
   const nextPath = searchParams.get('next');
 
   const setUser = useAuthStore((s) => s.setUser);
-  const [portal, setPortal] = useState<PortalRole>(initialPortal);
   const [email, setEmail] = useState('');
   const [otp, setOtp] = useState('');
   const [otpSent, setOtpSent] = useState(false);
@@ -28,7 +28,7 @@ function LoginContent() {
   const [busy, setBusy] = useState(false);
 
   const resolveDestination = (defaultPath: string) =>
-    nextPath && nextPath.startsWith('/') && !nextPath.startsWith('//') ? nextPath : defaultPath;
+    nextPath && nextPath.startsWith('/') && !/^\/[\\/]/.test(nextPath) ? nextPath : defaultPath;
 
   const handleSendOtp = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -42,13 +42,13 @@ function LoginContent() {
       });
       const data = (await res.json()) as { ok?: boolean; error?: string; otpPreview?: string };
       if (!res.ok || !data.ok) {
-        setErrorMsg(data.error ?? 'Could not send OTP.');
+        setErrorMsg(data.error ?? 'We could not send your login code. Please try again.');
       } else {
         setOtpSent(true);
         setOtpPreview(data.otpPreview ?? null);
       }
     } catch {
-      setErrorMsg('Network error sending OTP.');
+      setErrorMsg('Connection lost while sending your code. Check your internet and try again.');
     } finally {
       setBusy(false);
     }
@@ -66,7 +66,9 @@ function LoginContent() {
       });
       const data = (await res.json()) as { ok?: boolean; error?: string; user?: PortalUser };
       if (!res.ok || !data.ok || !data.user) {
-        setErrorMsg(data.error ?? 'Invalid or expired OTP.');
+        setErrorMsg(
+          data.error ?? 'That code is wrong or expired. Please check it or request a new one.'
+        );
         setBusy(false);
         return;
       }
@@ -74,7 +76,7 @@ function LoginContent() {
       router.push(resolveDestination('/report'));
       router.refresh();
     } catch {
-      setErrorMsg('Verification failed.');
+      setErrorMsg('We could not check your code. Please try again.');
       setBusy(false);
     }
   };
@@ -91,7 +93,7 @@ function LoginContent() {
       });
       const data = (await res.json()) as { ok?: boolean; error?: string; user?: PortalUser };
       if (!res.ok || !data.ok || !data.user) {
-        setErrorMsg(data.error ?? 'Invalid username or password.');
+        setErrorMsg(data.error ?? 'Wrong username or password. Please try again.');
         setBusy(false);
         return;
       }
@@ -101,159 +103,149 @@ function LoginContent() {
       router.push(resolveDestination(dest));
       router.refresh();
     } catch {
-      setErrorMsg('Login failed.');
+      setErrorMsg('We could not sign you in. Please try again.');
       setBusy(false);
     }
   };
 
   return (
     <div className="container py-5">
-      <div className="card fmr-card shadow-sm mx-auto" style={{ maxWidth: 480 }}>
+      <div className="card fmr-card shadow-sm mx-auto" style={{ maxWidth: 460 }}>
         <div className="card-header fmr-card-header py-3 d-flex align-items-center gap-2">
           <FontAwesomeIcon
-            icon={faShieldHalved}
+            icon={isOfficial ? faShieldHalved : faUser}
             size="lg"
             style={{ color: '#F9C36A' }}
             aria-hidden="true"
           />
           <div>
-            <h1 className="h5 fw-bold mb-0">FixMyRoad Portal Sign-In</h1>
-            <span className="small opacity-75">Citizen Gmail OTP &amp; Official Staff Access</span>
+            <h1 className="h5 fw-bold mb-0">
+              {isOfficial ? t('login_official_title') : t('login_citizen_title')}
+            </h1>
+            <span className="small opacity-75">
+              {isOfficial ? t('login_official_sub') : t('login_citizen_sub')}
+            </span>
           </div>
         </div>
-        <div className="card-body p-4">
-          <div className="btn-group w-100 mb-4" role="group" aria-label="Select portal">
-            {(['citizen', 'officer', 'admin'] as const).map((role) => (
-              <button
-                key={role}
-                type="button"
-                className={`btn btn-sm ${portal === role ? 'fmr-btn-olive fw-semibold' : 'btn-outline-secondary'}`}
-                onClick={() => {
-                  setPortal(role);
-                  setErrorMsg(null);
-                }}
-              >
-                {role === 'citizen' ? 'Citizen' : role === 'officer' ? 'Field Officer' : 'Admin'}
-              </button>
-            ))}
-          </div>
 
+        <div className="card-body p-4">
           {errorMsg && (
-            <div className="alert alert-danger py-2 small" role="alert">
+            <div className="alert alert-danger small py-2" role="alert">
               {errorMsg}
             </div>
           )}
 
-          {portal === 'citizen' ? (
+          {!isOfficial ? (
             !otpSent ? (
-              <form onSubmit={handleSendOtp}>
-                <div className="mb-3">
+              <form onSubmit={handleSendOtp} className="d-flex flex-column gap-3">
+                <div>
                   <label className="form-label fw-semibold" htmlFor="citizenEmail">
-                    Gmail / Email Address
+                    Your Email Address
                   </label>
                   <input
                     id="citizenEmail"
                     type="email"
+                    autoComplete="email"
                     required
-                    className="form-control shadow-none"
+                    className="form-control"
+                    placeholder="name@gmail.com"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="name@gmail.com"
                   />
                 </div>
-                <button
-                  type="submit"
-                  disabled={busy}
-                  className="btn fmr-btn-olive w-100 fw-semibold"
-                >
-                  Send 6-Digit OTP
+                <button type="submit" disabled={busy} className="btn fmr-btn-olive fw-semibold">
+                  {busy ? 'Sending Code...' : 'Send 6-Digit Login Code'}
                 </button>
               </form>
             ) : (
-              <form onSubmit={handleVerifyOtp}>
-                <div className="small text-secondary mb-2">
-                  Sent to <strong>{email}</strong>{' '}
+              <form onSubmit={handleVerifyOtp} className="d-flex flex-column gap-3">
+                <div className="small text-secondary">
+                  We sent a code to <strong>{email}</strong>{' '}
                   <button
                     type="button"
-                    className="btn btn-link btn-sm p-0 ms-1"
-                    onClick={() => {
-                      setOtpSent(false);
-                      setOtp('');
-                    }}
+                    className="btn btn-link btn-sm px-2"
+                    onClick={() => setOtpSent(false)}
                   >
-                    Change
+                    Use a different email
                   </button>
                 </div>
-                <div className="mb-3">
-                  <label className="form-label fw-semibold" htmlFor="otpInput">
-                    Enter 6-Digit OTP
-                  </label>
-                  <input
-                    id="otpInput"
-                    type="text"
-                    inputMode="numeric"
-                    maxLength={6}
-                    required
-                    className="form-control text-center fs-5 fw-bold shadow-none"
-                    value={otp}
-                    onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                    placeholder="000000"
-                  />
-                </div>
                 {otpPreview && (
-                  <div className="alert alert-info py-2 small">
-                    Verification OTP: <strong>{otpPreview}</strong>
+                  <div className="alert alert-info py-2 small mb-0">
+                    Your login code: <strong>{otpPreview}</strong>
                   </div>
                 )}
-                <button
-                  type="submit"
-                  disabled={busy}
-                  className="btn fmr-btn-olive w-100 fw-semibold"
-                >
-                  Verify &amp; Sign In
+                <div>
+                  <label className="form-label fw-semibold" htmlFor="citizenOtp">
+                    6-Digit Code
+                  </label>
+                  <input
+                    id="citizenOtp"
+                    type="text"
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    maxLength={6}
+                    required
+                    className="form-control"
+                    placeholder="123456"
+                    value={otp}
+                    onChange={(e) => setOtp(e.target.value)}
+                  />
+                </div>
+                <button type="submit" disabled={busy} className="btn fmr-btn-olive fw-semibold">
+                  {busy ? 'Checking Code...' : 'Confirm & Sign In'}
                 </button>
               </form>
             )
           ) : (
-            <form onSubmit={handleStaffLogin}>
-              <div className="mb-3">
+            <form onSubmit={handleStaffLogin} className="d-flex flex-column gap-3">
+              <div>
                 <label className="form-label fw-semibold" htmlFor="staffUsername">
-                  Official Username
+                  Staff Username
                 </label>
                 <input
                   id="staffUsername"
                   type="text"
+                  autoComplete="username"
                   required
-                  className="form-control shadow-none"
+                  className="form-control"
+                  placeholder="officer1 / admin"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
-                  placeholder={portal === 'officer' ? 'officer1' : 'admin'}
                 />
               </div>
-              <div className="mb-3">
+              <div>
                 <label className="form-label fw-semibold" htmlFor="staffPassword">
                   Password
                 </label>
                 <input
                   id="staffPassword"
                   type="password"
+                  autoComplete="current-password"
                   required
-                  className="form-control shadow-none"
+                  className="form-control"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                 />
               </div>
-              <button type="submit" disabled={busy} className="btn fmr-btn-olive w-100 fw-semibold">
+              <button type="submit" disabled={busy} className="btn fmr-btn-olive fw-semibold">
                 <FontAwesomeIcon icon={faLock} className="me-2" aria-hidden="true" />
-                Sign In
+                {busy ? 'Signing In...' : 'Sign In as Staff'}
               </button>
             </form>
           )}
 
-          <hr />
-          <div className="d-flex justify-content-between small">
-            <Link href="/">Back to Portal</Link>
-            <span style={{ color: '#5C636E' }}>Verified Session Security</span>
+          <hr className="my-3" />
+          <div className="d-flex justify-content-between align-items-center small">
+            <Link href="/">Back to Home</Link>
+            {isOfficial ? (
+              <Link href="/auth/login?portal=citizen" className="text-secondary">
+                Citizen Sign In →
+              </Link>
+            ) : (
+              <Link href="/auth/login?portal=official" className="text-secondary">
+                Staff Sign In →
+              </Link>
+            )}
           </div>
         </div>
       </div>
@@ -264,7 +256,9 @@ function LoginContent() {
 export default function LoginPage() {
   return (
     <CitizenShell>
-      <Suspense fallback={<div className="container py-5">Loading…</div>}>
+      <Suspense
+        fallback={<div className="container py-5 text-center small">Loading sign-in page...</div>}
+      >
         <LoginContent />
       </Suspense>
     </CitizenShell>

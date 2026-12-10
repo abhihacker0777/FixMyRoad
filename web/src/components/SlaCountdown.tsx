@@ -8,10 +8,40 @@ import { useSlaCountdown } from '../hooks/useSlaCountdown';
 interface SlaCountdownProps {
   deadline: string | Date;
   status: string;
+  compact?: boolean;
 }
 
-export const SlaCountdown: React.FC<SlaCountdownProps> = ({ deadline, status }) => {
+export const SlaCountdown: React.FC<SlaCountdownProps> = ({
+  deadline,
+  status,
+  compact = false
+}) => {
   const { formatted, isBreached, isWarning } = useSlaCountdown(deadline);
+
+  if (compact) {
+    if (status === 'RESOLVED' || status === 'VERIFIED') {
+      return (
+        <span className="badge fmr-badge-olive">
+          <FontAwesomeIcon icon={faShieldHalved} className="me-1" aria-hidden="true" />
+          Fixed on Time
+        </span>
+      );
+    }
+    if (isBreached) {
+      return (
+        <span className="badge bg-danger text-white">
+          <FontAwesomeIcon icon={faExclamationTriangle} className="me-1" aria-hidden="true" />
+          {formatted}
+        </span>
+      );
+    }
+    return (
+      <span className={`badge ${isWarning ? 'fmr-badge-amber' : 'fmr-badge-steel'}`}>
+        <FontAwesomeIcon icon={faClock} className="me-1" aria-hidden="true" />
+        {formatted}
+      </span>
+    );
+  }
 
   if (status === 'RESOLVED' || status === 'VERIFIED') {
     return (
@@ -20,7 +50,7 @@ export const SlaCountdown: React.FC<SlaCountdownProps> = ({ deadline, status }) 
         style={{ backgroundColor: '#4B5D2A', color: '#ffffff' }}
       >
         <FontAwesomeIcon icon={faShieldHalved} aria-hidden="true" />
-        <span>SLA Satisfied: Resolved within statutory deadline</span>
+        <span>Fixed on Time: You repaired this before the deadline</span>
       </div>
     );
   }
@@ -33,7 +63,7 @@ export const SlaCountdown: React.FC<SlaCountdownProps> = ({ deadline, status }) 
       >
         <div className="fw-bold small text-uppercase d-flex align-items-center gap-2">
           <FontAwesomeIcon icon={faExclamationTriangle} aria-hidden="true" />
-          <span>SLA Breached &amp; Escalated to Higher Authority</span>
+          <span>Past Deadline · Sent to Higher Office</span>
         </div>
         <div className="fs-5 fw-bold font-monospace mt-1">{formatted}</div>
       </div>
@@ -52,13 +82,13 @@ export const SlaCountdown: React.FC<SlaCountdownProps> = ({ deadline, status }) 
       <div className="d-flex justify-content-between align-items-center small fw-bold text-uppercase">
         <span>
           <FontAwesomeIcon icon={faClock} className="me-1" aria-hidden="true" />
-          SLA Countdown (समय सीमा)
+          Time Left to Fix (समय सीमा)
         </span>
-        {isWarning && <span className="badge fmr-badge-amber">Urgent (&lt; 6h)</span>}
+        {isWarning && <span className="badge fmr-badge-amber">Urgent (Under 6 hrs)</span>}
       </div>
       <div className="fs-4 fw-bold font-monospace mt-1">{formatted}</div>
       <div className="small mt-1" style={{ color: '#5C636E' }}>
-        Target resolution before automatic escalation to Executive Engineer.
+        Fix this road before time runs out, or it goes to the Executive Engineer.
       </div>
     </div>
   );

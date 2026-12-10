@@ -63,22 +63,22 @@ export const GoogleDetailMap: React.FC<GoogleDetailMapProps> = ({
 
   return (
     <div className="d-flex flex-column gap-2">
-      <div className="d-flex align-items-center justify-content-between small">
+      <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 small">
         <span
-          className="fw-bold text-uppercase d-flex align-items-center gap-1"
+          className="fw-bold text-uppercase d-flex align-items-center gap-1 text-nowrap"
           style={{ color: '#2B313B' }}
         >
           <FontAwesomeIcon icon={faLocationDot} style={{ color: '#F09B54' }} />
-          <span>Defect Location on Google Maps</span>
+          <span>Defect Location</span>
         </span>
         <a
           href={googleMapsUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="fw-semibold text-decoration-underline d-inline-flex align-items-center gap-1"
+          className="fw-semibold text-decoration-underline d-inline-flex align-items-center gap-1 text-nowrap"
           style={{ color: '#273318' }}
         >
-          <span>Open in Google Maps App</span>
+          <span>Open in Maps</span>
           <FontAwesomeIcon icon={faArrowUpRightFromSquare} />
         </a>
       </div>

@@ -5,6 +5,7 @@ import React from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { CategoryChip } from '@/components/CategoryChip';
+import { CustomSelect } from '@/components/CustomSelect';
 import { useDraftStore } from '@/stores/draftStore';
 
 interface Step3DescribeProps {
@@ -13,25 +14,25 @@ interface Step3DescribeProps {
 }
 
 const CATEGORIES = [
-  ['POTHOLE', 'Pothole (गड्ढा)', 'Deep cavity or sunken patch'],
-  ['CRACK', 'Road Crack (दरार)', 'Surface fissures or alligator cracking'],
-  ['BROKEN_SURFACE', 'Broken Surface (टूटी सड़क)', 'Damaged asphalt or shoulder'],
-  ['WATERLOGGING', 'Waterlogging (जलभराव)', 'Blocked drainage or flooding'],
-  ['CAVE_IN', 'Cave-in (सड़क धंसना)', 'Major structural collapse']
+  ['POTHOLE', 'Pothole (गड्ढा)', 'Deep hole or sunken spot in the road'],
+  ['CRACK', 'Road Crack (दरार)', 'Long or criss-cross cracks in the road'],
+  ['BROKEN_SURFACE', 'Broken Surface (टूटी सड़क)', 'Broken pavement or crumbling road edge'],
+  ['WATERLOGGING', 'Waterlogging (जलभराव)', 'Standing water or blocked drains'],
+  ['CAVE_IN', 'Cave-in (सड़क धंसना)', 'Part of the road has sunk or caved in']
 ] as const;
 
 const SEVERITIES = [
-  ['CRITICAL', 'Critical (24h SLA)', 'Immediate danger to vehicles/pedestrians'],
-  ['HIGH', 'High (48h SLA)', 'Severe hazard on busy road'],
-  ['MEDIUM', 'Medium (72h SLA)', 'Moderate surface damage'],
-  ['LOW', 'Low (120h SLA)', 'Minor crack or marking']
+  ['CRITICAL', 'Urgent (fix in 24 hours)', 'Immediate danger to drivers or people walking'],
+  ['HIGH', 'High (fix in 2 days)', 'Serious problem on a busy road'],
+  ['MEDIUM', 'Medium (fix in 3 days)', 'Noticeable damage that slows traffic'],
+  ['LOW', 'Low (fix in 5 days)', 'Small crack or faded road paint']
 ] as const;
 
 const step3Schema = z.object({
   category: z.enum(['POTHOLE', 'CRACK', 'BROKEN_SURFACE', 'WATERLOGGING', 'CAVE_IN']),
   severity: z.enum(['CRITICAL', 'HIGH', 'MEDIUM', 'LOW']),
   roadCategory: z.enum(['NATIONAL_HIGHWAY', 'STATE_HIGHWAY', 'ARTERIAL', 'RESIDENTIAL']),
-  description: z.string().max(1000, 'Description must be under 1000 characters').optional()
+  description: z.string().max(1000, 'Keep your note under 1,000 characters.').optional()
 });
 
 type Step3FormValues = z.infer<typeof step3Schema>;
@@ -70,13 +71,13 @@ export const Step3Describe: React.FC<Step3DescribeProps> = ({ onNext, onBack }) 
   return (
     <form onSubmit={handleSubmit(onSubmit)} noValidate>
       <h2 className="h5 fw-bold mb-1" style={{ color: '#2B313B' }}>
-        Step 3: Hazard Category &amp; Severity
+        Step 3: Describe the problem
       </h2>
       <p className="small mb-3" style={{ color: '#5C636E' }}>
-        Select the road damage type, severity SLA tier, and road classification.
+        Choose what kind of damage you see, how urgent it is, and what type of road it is on.
       </p>
 
-      <label className="form-label fw-semibold">Damage Category</label>
+      <label className="form-label fw-semibold">What kind of problem is it?</label>
       <div className="row g-2 mb-3">
         {CATEGORIES.map(([id, label, sub]) => (
           <div key={id} className="col-6 col-md-4">
@@ -93,7 +94,7 @@ export const Step3Describe: React.FC<Step3DescribeProps> = ({ onNext, onBack }) 
         ))}
       </div>
 
-      <label className="form-label fw-semibold">Severity (SLA Deadline)</label>
+      <label className="form-label fw-semibold">How urgent is this?</label>
       <div className="row g-2 mb-3">
         {SEVERITIES.map(([id, label, sub]) => (
           <div key={id} className="col-6">
@@ -112,18 +113,24 @@ export const Step3Describe: React.FC<Step3DescribeProps> = ({ onNext, onBack }) 
 
       <div className="mb-3">
         <label className="form-label fw-semibold" htmlFor="roadCatSelect">
-          Road Hierarchy
+          Type of road
         </label>
-        <select
+        <CustomSelect
           id="roadCatSelect"
-          className={`form-select ${errors.roadCategory ? 'is-invalid' : ''}`}
-          {...register('roadCategory')}
-        >
-          <option value="NATIONAL_HIGHWAY">National Highway (NHAI)</option>
-          <option value="STATE_HIGHWAY">State Highway (PWD)</option>
-          <option value="ARTERIAL">Arterial / City Road</option>
-          <option value="RESIDENTIAL">Residential Street</option>
-        </select>
+          ariaLabel="Type of road"
+          value={watch('roadCategory')}
+          onChange={(val) => {
+            const typed = val as Step3FormValues['roadCategory'];
+            setValue('roadCategory', typed, { shouldValidate: true });
+            setDraft({ roadCategory: typed });
+          }}
+          options={[
+            { value: 'NATIONAL_HIGHWAY', label: 'National Highway (NHAI)' },
+            { value: 'STATE_HIGHWAY', label: 'State Highway (PWD)' },
+            { value: 'ARTERIAL', label: 'Main city road' },
+            { value: 'RESIDENTIAL', label: 'Residential Street' }
+          ]}
+        />
         {errors.roadCategory && (
           <div className="invalid-feedback">{errors.roadCategory.message}</div>
         )}
@@ -131,13 +138,13 @@ export const Step3Describe: React.FC<Step3DescribeProps> = ({ onNext, onBack }) 
 
       <div className="mb-3">
         <label className="form-label fw-semibold" htmlFor="step3Desc">
-          Additional Remarks (Optional)
+          More details (optional)
         </label>
         <textarea
           id="step3Desc"
           rows={3}
           className={`form-control ${errors.description ? 'is-invalid' : ''}`}
-          placeholder="Describe traffic impact, depth, or nearby school/hospital..."
+          placeholder="Tell us how deep it is, how it affects traffic, or if a school or hospital is nearby…"
           {...register('description')}
         />
         {errors.description && <div className="invalid-feedback">{errors.description.message}</div>}
@@ -145,10 +152,10 @@ export const Step3Describe: React.FC<Step3DescribeProps> = ({ onNext, onBack }) 
 
       <div className="d-flex justify-content-between mt-3">
         <button type="button" onClick={onBack} className="btn btn-outline-dark">
-          Back
+          ← Back to location
         </button>
         <button type="submit" className="btn fmr-btn-olive fw-semibold">
-          Review &amp; Submit
+          Next: Review report →
         </button>
       </div>
     </form>

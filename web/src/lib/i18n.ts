@@ -11,10 +11,14 @@ if (!i18n.isInitialized) {
     },
     lng: 'en',
     fallbackLng: 'en',
+    initImmediate: false,
     interpolation: {
       escapeValue: false
     }
   });
+} else {
+  i18n.addResourceBundle('en', 'translation', en, true, true);
+  i18n.addResourceBundle('hi', 'translation', hi, true, true);
 }
 
 export default i18n;

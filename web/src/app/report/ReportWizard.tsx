@@ -23,7 +23,7 @@ export const ReportWizard: React.FC = () => {
     { num: 1, label: 'Photo', icon: faCamera },
     { num: 2, label: 'Location', icon: faMapPin },
     { num: 3, label: 'Details', icon: faTag },
-    { num: 4, label: 'Review SLA', icon: faCheckSquare }
+    { num: 4, label: 'Review & send', icon: faCheckSquare }
   ];
 
   const handleSuccess = (complaint: {
@@ -75,9 +75,7 @@ export const ReportWizard: React.FC = () => {
       )}
 
       <div className="card fmr-card shadow-sm">
-        <div className="card-header fmr-card-header fw-bold small">
-          Statutory Grievance Submission Wizard (Form FMR-1)
-        </div>
+        <div className="card-header fmr-card-header fw-bold small">Report a road problem</div>
         <div className="card-body p-4">
           {step === 1 && <Step1Photo onNext={() => setStep(2)} />}
           {step === 2 && <Step2Location onNext={() => setStep(3)} onBack={() => setStep(1)} />}

@@ -51,13 +51,13 @@ export const CameraCapture: React.FC<CameraCaptureProps> = ({
         >
           <img
             src={currentPhotoUrl}
-            alt="Captured road hazard"
+            alt="Photo of road damage you took"
             className="w-100"
             style={{ height: 260, objectFit: 'cover' }}
           />
           <span className="badge fmr-badge-olive position-absolute top-0 start-0 m-2">
             <FontAwesomeIcon icon={faCheck} className="me-1" aria-hidden="true" />
-            Compressed for 2G: {currentSizeKb || 45} KB
+            Ready for slow internet ({currentSizeKb || 45} KB)
           </span>
           <button
             type="button"
@@ -84,10 +84,11 @@ export const CameraCapture: React.FC<CameraCaptureProps> = ({
             />
           </div>
           <div className="fw-bold" style={{ color: '#2B313B' }}>
-            {compressing ? 'Compressing for 2G Network...' : 'Take Live Photo or Upload'}
+            {compressing ? 'Shrinking photo to upload fast...' : 'Take a Photo or Choose One'}
           </div>
           <div className="small mt-1" style={{ color: '#5C636E' }}>
-            Photos are automatically EXIF-stripped, privacy-blurred, and compressed under 100KB.
+            We automatically remove location tags, blur faces and license plates, and shrink your
+            photo to upload fast.
           </div>
         </button>
       )}

@@ -121,16 +121,32 @@ export default function OfficerMapPage() {
       });
 
       marker.addListener('click', () => {
-        infoWindowRef.current?.setContent(`
-          <div style="font-family: system-ui, sans-serif; font-size: 12px; min-width: 200px;">
-            <strong style="color: #2B313B;">${c.complaintCode}</strong>
-            <div style="font-weight: 700; color: ${color};">${c.category} · ${c.severity}</div>
-            <div style="color: #5C636E; margin-top: 2px;">${c.address || ''}</div>
-            <div style="margin-top: 6px;">
-              <a href="/authority/inspect/${c.complaintCode}" style="color: #273318; font-weight: 700;">Inspect Grievance →</a>
-            </div>
-          </div>
-        `);
+        const box = document.createElement('div');
+        box.style.cssText =
+          'font-family: system-ui, sans-serif; font-size: 12px; min-width: 200px;';
+
+        const codeEl = document.createElement('strong');
+        codeEl.style.color = '#2B313B';
+        codeEl.textContent = c.complaintCode;
+
+        const metaEl = document.createElement('div');
+        metaEl.style.cssText = `font-weight: 700; color: ${color};`;
+        metaEl.textContent = `${c.category} · ${c.severity}`;
+
+        const addrEl = document.createElement('div');
+        addrEl.style.cssText = 'color: #5C636E; margin-top: 2px;';
+        addrEl.textContent = c.address || '';
+
+        const linkWrap = document.createElement('div');
+        linkWrap.style.marginTop = '6px';
+        const linkEl = document.createElement('a');
+        linkEl.href = `/authority/inspect/${encodeURIComponent(c.complaintCode)}`;
+        linkEl.style.cssText = 'color: #273318; font-weight: 700;';
+        linkEl.textContent = 'Check Report →';
+        linkWrap.appendChild(linkEl);
+
+        box.append(codeEl, metaEl, addrEl, linkWrap);
+        infoWindowRef.current?.setContent(box);
         infoWindowRef.current?.open(googleMapRef.current, marker);
       });
 
@@ -154,40 +170,39 @@ export default function OfficerMapPage() {
         >
           <div>
             <div className="small text-uppercase fw-bold mb-1" style={{ color: '#F9C36A' }}>
-              <FontAwesomeIcon icon={faLocationDot} className="me-1" />
-              Field Officer GIS Command
+              <FontAwesomeIcon icon={faLocationDot} className="me-1" aria-hidden="true" />
+              Officer Road Map
             </div>
             <h1 className="h3 fw-bold mb-1">
-              Ward Geotagged Live Map{' '}
+              Live Ward Damage Map{' '}
               <span className="badge fmr-badge-amber fs-6 align-middle">Google Maps</span>
             </h1>
             <p className="small mb-0 text-light">
-              Official high-precision Google Maps view of all active grievances, SLA deadlines, and
-              repair routes.
+              See every open road report, repair deadline, and route on one live map.
             </p>
           </div>
-          <div className="btn-group btn-group-sm" role="group">
+          <div className="d-flex gap-1 p-1 rounded-3 bg-dark bg-opacity-50" role="group">
             <button
               type="button"
               onClick={() => setFilter('ALL')}
-              className={`btn fw-semibold ${filter === 'ALL' ? 'fmr-btn-gold' : 'btn-outline-light'}`}
+              className={`btn btn-sm border-0 fw-semibold ${filter === 'ALL' ? 'fmr-btn-gold' : 'text-light'}`}
             >
-              ALL
+              All Reports
             </button>
             <button
               type="button"
               onClick={() => setFilter('ACTIVE')}
-              className={`btn fw-semibold ${filter === 'ACTIVE' ? 'fmr-btn-gold' : 'btn-outline-light'}`}
+              className={`btn btn-sm border-0 fw-semibold ${filter === 'ACTIVE' ? 'fmr-btn-gold' : 'text-light'}`}
             >
-              ACTIVE
+              Open
             </button>
             <button
               type="button"
               onClick={() => setFilter('BREACH')}
-              className={`btn fw-semibold ${filter === 'BREACH' ? 'btn-danger' : 'btn-outline-danger'}`}
+              className={`btn btn-sm border-0 fw-semibold ${filter === 'BREACH' ? 'btn-danger' : 'text-light'}`}
             >
-              <FontAwesomeIcon icon={faCircleExclamation} className="me-1" />
-              SLA Breached
+              <FontAwesomeIcon icon={faCircleExclamation} className="me-1" aria-hidden="true" />
+              Past Deadline
             </button>
           </div>
         </div>
@@ -197,8 +212,8 @@ export default function OfficerMapPage() {
           <div className="card-body py-2 px-3 d-flex flex-wrap align-items-center justify-content-between gap-2 small">
             <div className="d-flex align-items-center gap-2">
               <span className="fw-bold text-secondary">
-                <FontAwesomeIcon icon={faLayerGroup} className="me-1" />
-                Map Mode:
+                <FontAwesomeIcon icon={faLayerGroup} className="me-1" aria-hidden="true" />
+                Map View:
               </span>
               <div className="btn-group btn-group-sm">
                 <button
@@ -209,7 +224,7 @@ export default function OfficerMapPage() {
                   }}
                   className={`btn ${mapType === 'roadmap' ? 'fmr-btn-olive' : 'btn-outline-dark'}`}
                 >
-                  Roadmap
+                  Street Map
                 </button>
                 <button
                   type="button"
@@ -219,7 +234,7 @@ export default function OfficerMapPage() {
                   }}
                   className={`btn ${mapType === 'hybrid' ? 'fmr-btn-olive' : 'btn-outline-dark'}`}
                 >
-                  Satellite HD
+                  Satellite View
                 </button>
               </div>
             </div>
@@ -229,21 +244,21 @@ export default function OfficerMapPage() {
                   className="d-inline-block rounded-circle me-1"
                   style={{ width: 10, height: 10, backgroundColor: '#F09B54' }}
                 />
-                Submitted / In Progress
+                Reported / Fixing Now
               </span>
               <span>
                 <span
                   className="d-inline-block rounded-circle me-1"
                   style={{ width: 10, height: 10, backgroundColor: '#dc2626' }}
                 />
-                SLA Breached
+                Past Deadline
               </span>
               <span>
                 <span
                   className="d-inline-block rounded-circle me-1"
                   style={{ width: 10, height: 10, backgroundColor: '#4B5D2A' }}
                 />
-                Resolved
+                Fixed
               </span>
             </div>
           </div>
@@ -263,11 +278,12 @@ export default function OfficerMapPage() {
                   spin
                   className="fs-3 mb-2"
                   style={{ color: '#F09B54' }}
+                  aria-hidden="true"
                 />
                 <span className="small fw-semibold text-secondary">
                   {apiKey
-                    ? 'Loading Ward Geotagged Map...'
-                    : 'Set NEXT_PUBLIC_GOOGLE_MAPS_BROWSER_KEY to load live Google Map'}
+                    ? 'Loading your road map...'
+                    : 'Ask your admin to add the Google Maps key to turn on this live map.'}
                 </span>
               </div>
             )}

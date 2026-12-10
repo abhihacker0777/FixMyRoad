@@ -45,13 +45,13 @@ export default function OfficerResolvedPage() {
         >
           <div>
             <div className="small text-uppercase fw-bold mb-1" style={{ color: '#F9C36A' }}>
-              <FontAwesomeIcon icon={faCheckCircle} className="me-1" />
-              Completed Field Work
+              <FontAwesomeIcon icon={faCheckCircle} className="me-1" aria-hidden="true" />
+              Finished Repairs
             </div>
-            <h1 className="h3 fw-bold mb-1">My Resolved Complaints</h1>
+            <h1 className="h3 fw-bold mb-1">Roads You Fixed</h1>
             <p className="small mb-0 text-light">
-              {resolved.length} complaint{resolved.length !== 1 ? 's' : ''} resolved with
-              before/after photographic evidence
+              You finished {resolved.length} {resolved.length === 1 ? 'repair' : 'repairs'} with
+              before-and-after photos.
             </p>
           </div>
           <div className="px-4 py-2 rounded-3 text-center border border-secondary bg-dark bg-opacity-50">
@@ -59,20 +59,24 @@ export default function OfficerResolvedPage() {
               {resolved.length}
             </div>
             <div className="small text-uppercase fw-bold" style={{ fontSize: '0.7rem' }}>
-              Closed
+              Fixed
             </div>
           </div>
         </div>
 
         {/* Before / After Cards Gallery */}
         {isLoading ? (
-          <p className="text-secondary small text-center py-5">Loading resolved complaints...</p>
+          <p className="text-secondary small text-center py-5">Loading your finished repairs...</p>
         ) : resolved.length === 0 ? (
           <div className="card fmr-card shadow-sm p-5 text-center">
-            <FontAwesomeIcon icon={faCheckCircle} className="fs-1 text-secondary mb-2" />
-            <h5 className="fw-bold mb-1">No resolved complaints yet</h5>
+            <FontAwesomeIcon
+              icon={faCheckCircle}
+              className="fs-1 text-secondary mb-2"
+              aria-hidden="true"
+            />
+            <h5 className="fw-bold mb-1">You haven&apos;t finished any repairs yet</h5>
             <p className="small text-secondary mb-0">
-              Complete field repairs and update status to see before/after evidence here.
+              Finish a road repair and add an after photo to see your work here.
             </p>
           </div>
         ) : (
@@ -102,7 +106,7 @@ export default function OfficerResolvedPage() {
                       ) : (
                         <div className="w-100 h-100 d-flex flex-column align-items-center justify-content-center text-secondary">
                           <FontAwesomeIcon icon={faImage} className="fs-3 mb-1" />
-                          <span style={{ fontSize: '0.7rem' }}>No after photo</span>
+                          <span style={{ fontSize: '0.7rem' }}>No after photo yet</span>
                         </div>
                       )}
                       <span
@@ -142,13 +146,13 @@ export default function OfficerResolvedPage() {
                           ))}
                         </span>
                       ) : (
-                        <span>Pending citizen verification</span>
+                        <span>Waiting for citizen to confirm</span>
                       )}
                       <span>
-                        <FontAwesomeIcon icon={faCalendar} className="me-1" />
+                        <FontAwesomeIcon icon={faCalendar} className="me-1" aria-hidden="true" />
                         {item.resolvedAt
                           ? new Date(item.resolvedAt).toLocaleDateString('en-IN')
-                          : 'N/A'}
+                          : 'No date yet'}
                       </span>
                     </div>
                   </div>

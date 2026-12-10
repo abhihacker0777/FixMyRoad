@@ -1,8 +1,8 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
-import { verifySessionToken, SESSION_COOKIE_NAME } from './src/lib/session';
+import { verifySessionToken, SESSION_COOKIE_NAME } from './lib/session';
 
-const AUTH_REQUIRED_PREFIXES = ['/report', '/track', '/map'];
+const AUTH_REQUIRED_PREFIXES = ['/report', '/track'];
 const OFFICER_PREFIXES = ['/authority'];
 const ADMIN_PREFIXES = ['/admin'];
 

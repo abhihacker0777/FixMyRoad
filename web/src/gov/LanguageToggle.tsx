@@ -19,8 +19,8 @@ export const LanguageToggle: React.FC = () => {
     <button
       type="button"
       onClick={toggle}
-      className="btn btn-sm btn-outline-light py-0 px-2 fw-semibold"
-      aria-label="Switch language"
+      className="btn btn-sm btn-outline-light px-2 fw-semibold"
+      aria-label={isHi ? 'Switch language to English' : 'Switch language to Hindi'}
     >
       <i className="bi bi-translate me-1" aria-hidden="true" />
       {isHi ? 'English' : 'हिंदी'}

@@ -5,7 +5,7 @@ export async function verifyTurnstileToken(
   remoteIp?: string,
   expectedAction = 'report'
 ): Promise<boolean> {
-  if (!env.TURNSTILE_SECRET_KEY) return true;
+  if (!env.TURNSTILE_SECRET_KEY) return process.env.NODE_ENV !== 'production';
   if (typeof token !== 'string' || token.length === 0 || token.length > 2048) return false;
 
   const allowedHosts = new Set(

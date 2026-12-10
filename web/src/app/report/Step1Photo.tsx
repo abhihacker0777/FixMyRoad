@@ -52,7 +52,7 @@ export const Step1Photo: React.FC<Step1PhotoProps> = ({ onNext }) => {
       ...(detectedLat && detectedLng ? { latitude: detectedLat, longitude: detectedLng } : {})
     });
 
-    setStatusMsg('Uploading & applying privacy blur...');
+    setStatusMsg('Uploading your photo and blurring faces and license plates…');
     const uploadForm = new FormData();
     uploadForm.append('image', blob, originalFile?.name || 'hazard.jpg');
 
@@ -63,10 +63,10 @@ export const Step1Photo: React.FC<Step1PhotoProps> = ({ onNext }) => {
       const upData = (await upRes.json()) as { photoUrl?: string };
       if (upData.photoUrl) {
         setDraft({ photoUrl: upData.photoUrl });
-        setStatusMsg('Photo sanitized & attached securely.');
+        setStatusMsg('Photo uploaded. We blurred faces and license plates.');
       }
     } else {
-      setStatusMsg('Photo compressed locally.');
+      setStatusMsg('We saved a smaller copy of your photo on your device.');
     }
 
     const aiForm = new FormData();
@@ -102,11 +102,11 @@ export const Step1Photo: React.FC<Step1PhotoProps> = ({ onNext }) => {
   return (
     <div>
       <h2 className="h5 fw-bold mb-1" style={{ color: '#2B313B' }}>
-        Step 1: Capture Road Hazard Evidence
+        Step 1: Take a photo of the road problem
       </h2>
       <p className="small mb-3" style={{ color: '#5C636E' }}>
-        Faces and vehicle license plates are automatically privacy-blurred. GPS is extracted from
-        EXIF or your device.
+        We automatically blur faces and license plates to protect privacy. We also read the location
+        from your photo or device.
       </p>
 
       <CameraCapture
@@ -125,7 +125,7 @@ export const Step1Photo: React.FC<Step1PhotoProps> = ({ onNext }) => {
           disabled={!draft.photoDataUrl}
           onClick={onNext}
         >
-          Next: Confirm Location →
+          Next: Add location →
         </button>
       </div>
     </div>

@@ -26,5 +26,10 @@ export async function GET(_request: Request, { params }: { params: Promise<{ cod
     return NextResponse.json({ error: 'Complaint not found' }, { status: 404 });
   }
 
+  const isStaff = ['OFFICER', 'ADMIN', 'SUPER_ADMIN'].includes(user.role);
+  if (!isStaff && complaint.userId !== user.id) {
+    return NextResponse.json({ error: 'Complaint not found' }, { status: 404 });
+  }
+
   return NextResponse.json({ complaint });
 }

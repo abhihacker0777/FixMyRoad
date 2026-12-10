@@ -4,54 +4,59 @@ import { faAward, faLock, faMobileScreen, faShieldHalved } from '@fortawesome/fr
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import Link from 'next/link';
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { CitizenShell } from '@/shells/CitizenShell';
 
 const CHARTER_CARDS = [
   {
     icon: faMobileScreen,
     accent: '#F09B54',
-    title: '₹5,000 Phone & 2G Ready',
-    body: 'Client-side HTML5 canvas compression compresses multi-megapixel camera photos down to <100 KB before upload. In offline zones, grievances are stored in browser IndexedDB and sync automatically upon network recovery.'
+    title: 'Works on ₹5,000 Phones & 2G',
+    body: 'We shrink your camera photos to under 100 KB on your phone before uploading. If you lose signal, we save your report on your device and send it automatically when you are back online.'
   },
   {
     icon: faLock,
     accent: '#2B313B',
-    title: 'Automated Privacy Redaction',
-    body: 'All submitted grievance photos pass through an OpenCV neural blur pipeline. Bystander faces and vehicle registration plates are irreversibly blurred before public publishing.'
+    title: 'We Blur Faces & Number Plates',
+    body: 'Before we post any photo publicly, our system permanently blurs bystander faces and vehicle number plates so everyone stays safe.'
   },
   {
     icon: faShieldHalved,
     accent: '#4B5D2A',
-    title: 'Binding SLA Timers',
-    body: 'Grievances are tracked against enforceable countdown timers. If an authority does not repair the pothole within the allotted time (24h to 120h), the complaint automatically escalates to senior officers.'
+    title: 'Strict Repair Deadlines',
+    body: 'Every report gets a strict 24-to-120-hour repair countdown. If the road team misses the deadline, we automatically send your report to senior officers.'
   },
   {
     icon: faAward,
     accent: '#D99B4E',
-    title: 'RTI Act Compliance',
-    body: 'Every status change, engineer dispatch, and escalation is committed to an immutable audit ledger under Section 4(1)(b) of the Right to Information Act, 2005.'
+    title: 'Open to RTI Checks',
+    body: 'We save every update, crew visit, and delay in a permanent public log under Section 4(1)(b) of the Right to Information (RTI) Act, 2005.'
   }
 ];
 
 export default function AboutPage() {
+  const { t } = useTranslation();
+
   return (
     <CitizenShell>
       <div className="container py-5" style={{ maxWidth: '960px' }}>
         <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
           <div>
-            <div className="small fw-bold text-uppercase mb-1" style={{ color: '#D99B4E' }}>
-              Statutory Framework &amp; Technology
+            <div
+              className="small fw-bold text-uppercase mb-1"
+              style={{ color: 'var(--fmr-ochre-text)' }}
+            >
+              {t('about_eyebrow')}
             </div>
             <h1 className="h2 fw-bold mb-1" style={{ color: '#2B313B' }}>
-              About FixMyRoad (सड़क प्रहरी)
+              {t('about_title')}
             </h1>
-            <p className="small text-secondary mb-0">
-              A web-first statutory grievance redressal and SLA enforcement platform built for
-              Indian smartphones and low-bandwidth networks with zero app downloads required.
+            <p className="small mb-0" style={{ color: 'var(--fmr-slate)' }}>
+              {t('about_sub')}
             </p>
           </div>
           <Link href="/" className="btn btn-outline-dark btn-sm">
-            Back to Portal
+            {t('back_to_portal')}
           </Link>
         </div>
 

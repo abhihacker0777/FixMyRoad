@@ -54,13 +54,13 @@ export default function AdminEscalationsPage() {
         >
           <div>
             <div className="small text-uppercase fw-bold mb-1" style={{ color: '#F9C36A' }}>
-              <FontAwesomeIcon icon={faFire} className="me-1" />
-              SLA Breach Monitor
+              <FontAwesomeIcon icon={faFire} className="me-1" aria-hidden="true" />
+              Overdue Repairs
             </div>
-            <h1 className="h3 fw-bold mb-1">Active Escalations</h1>
+            <h1 className="h3 fw-bold mb-1">Overdue Reports</h1>
             <p className="small mb-0 text-light">
-              {escalations.length} complaint{escalations.length !== 1 ? 's' : ''} have exceeded
-              statutory turnaround time
+              {escalations.length} road report{escalations.length !== 1 ? 's' : ''} missed the
+              repair deadline.
             </p>
           </div>
           <button
@@ -68,16 +68,16 @@ export default function AdminEscalationsPage() {
             onClick={() => void refetch()}
             className="btn btn-sm btn-outline-light fw-semibold"
           >
-            <FontAwesomeIcon icon={faRotate} spin={isLoading} className="me-1" />
-            Refresh
+            <FontAwesomeIcon icon={faRotate} spin={isLoading} className="me-1" aria-hidden="true" />
+            Refresh Overdue List
           </button>
         </div>
 
         {/* Level Filter */}
         <div className="d-flex flex-wrap align-items-center gap-2 mb-3">
           <span className="small fw-bold text-secondary">
-            <FontAwesomeIcon icon={faFilter} className="me-1" />
-            Filter by level:
+            <FontAwesomeIcon icon={faFilter} className="me-1" aria-hidden="true" />
+            Filter by escalation level:
           </span>
           <div className="btn-group btn-group-sm">
             {(['ALL', '1', '2', '3'] as const).map((f) => (
@@ -96,8 +96,8 @@ export default function AdminEscalationsPage() {
         {/* Escalation Cards */}
         {filtered.length === 0 ? (
           <div className="card fmr-card shadow-sm p-5 text-center text-secondary">
-            <FontAwesomeIcon icon={faCircleExclamation} className="fs-2 mb-2" />
-            <p className="small fw-bold mb-0">No escalations in this category</p>
+            <FontAwesomeIcon icon={faCircleExclamation} className="fs-2 mb-2" aria-hidden="true" />
+            <p className="small fw-bold mb-0">No overdue reports at this level.</p>
           </div>
         ) : (
           <div className="d-flex flex-column gap-3">
@@ -112,7 +112,7 @@ export default function AdminEscalationsPage() {
                       <div className="d-flex flex-wrap align-items-center gap-2">
                         <span className="font-monospace fw-bold">{item.complaintCode}</span>
                         <span className="badge bg-danger">
-                          Escalation Level {item.escalationLevel}
+                          Overdue Level {item.escalationLevel}
                         </span>
                         <span className="badge fmr-badge-steel">
                           {item.authority?.code || 'PWD'}
@@ -124,11 +124,11 @@ export default function AdminEscalationsPage() {
                       <div className="small text-secondary">{item.address}</div>
                       <div className="d-flex gap-3 small">
                         <span className="text-danger fw-bold">
-                          <FontAwesomeIcon icon={faClock} className="me-1" />
+                          <FontAwesomeIcon icon={faClock} className="me-1" aria-hidden="true" />
                           {overdueHours}h overdue
                         </span>
                         <span className="text-secondary">
-                          Assigned: {item.assignedOfficerName || 'Unassigned'}
+                          Assigned to: {item.assignedOfficerName || 'No one yet'}
                         </span>
                       </div>
                     </div>
@@ -136,8 +136,8 @@ export default function AdminEscalationsPage() {
                       href={`/track/${item.complaintCode}`}
                       className="btn btn-sm fmr-btn-olive fw-semibold flex-shrink-0"
                     >
-                      Inspect Dossier
-                      <FontAwesomeIcon icon={faChevronRight} className="ms-1" />
+                      Open Report
+                      <FontAwesomeIcon icon={faChevronRight} className="ms-1" aria-hidden="true" />
                     </Link>
                   </div>
                 </div>

@@ -41,20 +41,34 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Invalid or expired OTP.' }, { status: 401 });
   }
 
-  await prisma.otpCode.update({
-    where: { id: record.id },
+  const consumed = await prisma.otpCode.updateMany({
+    where: { id: record.id, used: false },
     data: { used: true }
   });
+  if (consumed.count !== 1) {
+    return NextResponse.json({ error: 'Invalid or expired OTP.' }, { status: 401 });
+  }
 
-  const user = await prisma.user.upsert({
-    where: { email },
-    update: { lastLoginAt: new Date() },
-    create: {
-      email,
-      name: email.split('@')[0] ?? 'Citizen',
-      role: 'CITIZEN'
-    }
-  });
+  const existing = await prisma.user.findUnique({ where: { email } });
+  if (existing && (existing.role !== 'CITIZEN' || !existing.isActive)) {
+    return NextResponse.json(
+      { error: 'This account is not eligible for citizen OTP sign-in. Use Staff Sign In.' },
+      { status: 403 }
+    );
+  }
+
+  const user = existing
+    ? await prisma.user.update({
+        where: { id: existing.id },
+        data: { lastLoginAt: new Date() }
+      })
+    : await prisma.user.create({
+        data: {
+          email,
+          name: email.split('@')[0] ?? 'Citizen',
+          role: 'CITIZEN'
+        }
+      });
 
   await prisma.loginHistory.create({
     data: {

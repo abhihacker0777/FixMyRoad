@@ -1,4 +1,5 @@
 :root {
+  /* Core 9-color palette */
   --fmr-gold: #f9c36a;
   --fmr-amber: #f09b54;
   --fmr-ochre: #d99b4e;
@@ -8,6 +9,35 @@
   --fmr-graphite: #2b313b;
   --fmr-olive: #4b5d2a;
   --fmr-forest: #273318;
+
+  /* WCAG 2.2 AA contrast-safe derived tokens */
+  --fmr-ochre-text: #8a5a1e;
+  --fmr-amber-text: #9e4e0b;
+  --fmr-border-ui: #7a766f;
+  --fmr-stone-light: #c8c3ba;
+
+  /* 8pt grid spacing tokens (4px half-step + 8px multiples) */
+  --fmr-space-0-5: 0.25rem;
+  --fmr-space-1: 0.5rem;
+  --fmr-space-2: 1rem;
+  --fmr-space-3: 1.5rem;
+  --fmr-space-4: 2rem;
+  --fmr-space-5: 2.5rem;
+  --fmr-space-6: 3rem;
+  --fmr-space-8: 4rem;
+
+  /* Fluid clamp() modular type scale (rem-based to preserve A-/A/A+) */
+  --fmr-text-xs: clamp(0.75rem, 0.72rem + 0.15vw, 0.8125rem);
+  --fmr-text-sm: clamp(0.875rem, 0.85rem + 0.15vw, 0.9375rem);
+  --fmr-text-base: clamp(1rem, 0.96rem + 0.2vw, 1.0625rem);
+  --fmr-text-lg: clamp(1.125rem, 1.05rem + 0.35vw, 1.25rem);
+  --fmr-text-xl: clamp(1.25rem, 1.12rem + 0.65vw, 1.5rem);
+  --fmr-text-2xl: clamp(1.5rem, 1.25rem + 1.25vw, 2rem);
+  --fmr-text-hero: clamp(1.875rem, 1.4rem + 2.25vw, 2.75rem);
+
+  /* Elevation tokens */
+  --fmr-shadow-sm: 0 1px 3px rgba(43, 49, 59, 0.08);
+  --fmr-shadow-md: 0 4px 12px rgba(43, 49, 59, 0.12);
 }
 
 body {
@@ -18,8 +48,88 @@ body {
     'Segoe UI',
     Roboto,
     sans-serif;
+  font-size: var(--fmr-text-base);
+  line-height: 1.5;
   background-color: #f8f7f4;
   color: var(--fmr-graphite);
+}
+
+/* Skip to main content link (WCAG 2.4.1) */
+.fmr-skip-link {
+  position: absolute;
+  inset-block-start: -100%;
+  inset-inline-start: var(--fmr-space-2);
+  z-index: 2000;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-block: var(--fmr-space-1);
+  padding-inline: var(--fmr-space-2);
+  background-color: var(--fmr-graphite);
+  color: var(--fmr-gold);
+  font-weight: 700;
+  text-decoration: none;
+  border: 2px solid var(--fmr-gold);
+  border-radius: 0.25rem;
+}
+
+.fmr-skip-link:focus,
+.fmr-skip-link:focus-visible {
+  inset-block-start: var(--fmr-space-1);
+}
+
+/* Global dual-ring focus indicator (WCAG 2.4.7 / 2.4.11) */
+:focus-visible,
+.btn:focus-visible,
+.nav-link:focus-visible,
+.navbar-toggler:focus-visible,
+.form-control:focus-visible,
+.form-select:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--fmr-gold);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px var(--fmr-graphite);
+}
+
+#main-content:focus {
+  outline: none;
+}
+
+/* Fitts's Law >= 44px interactive touch targets (WCAG 2.5.8) */
+.btn,
+.navbar-toggler,
+.fmr-nav-bar .nav-link,
+.form-control {
+  min-height: 44px;
+}
+
+.btn,
+.navbar-toggler,
+.fmr-nav-bar .nav-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn-group-sm > .btn,
+.btn-sm {
+  min-height: 44px;
+  min-width: 44px;
+  padding-block: var(--fmr-space-1);
+  padding-inline: var(--fmr-space-2);
+}
+
+.fmr-footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+@media (max-width: 991.98px) {
+  .fmr-nav-bar .nav-link {
+    justify-content: flex-start;
+    width: 100%;
+  }
 }
 
 .fmr-utility-bar {
@@ -30,6 +140,20 @@ body {
 .fmr-nav-bar {
   background-color: var(--fmr-graphite);
   color: #ffffff;
+  position: relative;
+  z-index: 1050;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  align-self: center;
+  height: fit-content;
+  line-height: 1.25;
+}
+
+.fmr-progress-bar {
+  background-color: var(--fmr-olive);
 }
 
 .fmr-hero {
@@ -38,8 +162,9 @@ body {
 }
 
 .fmr-card {
-  border: 1px solid var(--fmr-stone);
+  border: 1px solid var(--fmr-border-ui);
   background-color: #ffffff;
+  box-shadow: var(--fmr-shadow-sm);
 }
 
 .fmr-card-header {
@@ -95,13 +220,13 @@ body {
 
 .fmr-footer {
   background-color: var(--fmr-graphite);
-  color: var(--fmr-stone);
+  color: var(--fmr-stone-light);
 }
 
 .fmr-footer-bottom {
   background-color: var(--fmr-forest);
-  color: var(--fmr-stone);
-  border-top: 1px solid var(--fmr-slate);
+  color: var(--fmr-stone-light);
+  border-top: 1px solid var(--fmr-stone);
 }
 
 .fmr-tricolor {

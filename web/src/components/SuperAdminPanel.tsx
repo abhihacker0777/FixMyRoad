@@ -14,6 +14,7 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import React, { useEffect, useState } from 'react';
+import { CustomSelect } from '@/components/CustomSelect';
 
 interface StaffUser {
   id: string;
@@ -77,7 +78,12 @@ export const SuperAdminPanel: React.FC = () => {
         if (res.data) setUsers(res.data);
         else if (res.error) setMessage({ type: 'error', text: res.error });
       })
-      .catch(() => setMessage({ type: 'error', text: 'Unable to load staff users.' }))
+      .catch(() =>
+        setMessage({
+          type: 'error',
+          text: 'Could not load the staff list. Refresh the page to try again.'
+        })
+      )
       .finally(() => setLoading(false));
   };
 
@@ -88,7 +94,12 @@ export const SuperAdminPanel: React.FC = () => {
         if (res.data) setUsers(res.data);
         else if (res.error) setMessage({ type: 'error', text: res.error });
       })
-      .catch(() => setMessage({ type: 'error', text: 'Unable to load staff users.' }))
+      .catch(() =>
+        setMessage({
+          type: 'error',
+          text: 'Could not load the staff list. Refresh the page to try again.'
+        })
+      )
       .finally(() => setLoading(false));
   }, []);
 
@@ -106,11 +117,14 @@ export const SuperAdminPanel: React.FC = () => {
     });
     const json = (await res.json()) as { error?: string };
     if (!res.ok) {
-      setMessage({ type: 'error', text: json.error || 'Unable to create staff user.' });
+      setMessage({
+        type: 'error',
+        text: json.error || 'Could not create this staff account. Check the details and try again.'
+      });
       return;
     }
     setForm({ username: '', password: '', name: '', phone: '', email: '', role: 'ADMIN' });
-    setMessage({ type: 'success', text: 'Staff user created successfully.' });
+    setMessage({ type: 'success', text: 'New staff account added.' });
     load();
   };
 
@@ -123,7 +137,7 @@ export const SuperAdminPanel: React.FC = () => {
     if (res.ok) {
       setMessage({
         type: 'success',
-        text: `Account for ${user.username} is now ${!user.isActive ? 'Active' : 'Inactive'}.`
+        text: `You ${!user.isActive ? 'turned on' : 'turned off'} the account for ${user.username}.`
       });
       load();
     }
@@ -141,7 +155,7 @@ export const SuperAdminPanel: React.FC = () => {
     setSavingEmail(false);
     if (res.ok) {
       setEmailModalUser(null);
-      setMessage({ type: 'success', text: 'Email updated successfully.' });
+      setMessage({ type: 'success', text: 'Email saved.' });
       load();
     }
   };
@@ -159,7 +173,7 @@ export const SuperAdminPanel: React.FC = () => {
     if (res.ok) {
       setResetModalUser(null);
       setNewPassword('');
-      setMessage({ type: 'success', text: 'Password reset successfully.' });
+      setMessage({ type: 'success', text: 'New password saved.' });
     }
   };
 
@@ -183,13 +197,12 @@ export const SuperAdminPanel: React.FC = () => {
         style={{ background: 'linear-gradient(135deg, #2B313B 0%, #273318 100%)' }}
       >
         <div className="small text-uppercase fw-bold mb-1" style={{ color: '#F9C36A' }}>
-          <FontAwesomeIcon icon={faShieldHalved} className="me-2" />
-          Super Admin Governance Console
+          <FontAwesomeIcon icon={faShieldHalved} className="me-2" aria-hidden="true" />
+          Staff Access &amp; Accounts
         </div>
-        <h1 className="h3 fw-bold mb-1">Staff Account &amp; Role Administration</h1>
+        <h1 className="h3 fw-bold mb-1">Manage Staff Accounts</h1>
         <p className="small mb-0 text-light">
-          Create Officer/Admin accounts, toggle access, reset credentials, and inspect login audit
-          trails.
+          Add staff accounts, turn access on or off, reset passwords, and check recent logins.
         </p>
       </div>
 
@@ -205,27 +218,35 @@ export const SuperAdminPanel: React.FC = () => {
         <div className="col-lg-4">
           <form onSubmit={createUser} className="card fmr-card shadow-sm">
             <div className="card-header fmr-card-header fw-semibold small">
-              <FontAwesomeIcon icon={faUserPlus} className="me-2" style={{ color: '#F9C36A' }} />
-              Create Staff Account
+              <FontAwesomeIcon
+                icon={faUserPlus}
+                className="me-2"
+                style={{ color: '#F9C36A' }}
+                aria-hidden="true"
+              />
+              Add a Staff Member
             </div>
             <div className="card-body d-flex flex-column gap-2">
               <input
                 required
+                aria-label="Username"
                 className="form-control form-control-sm"
-                placeholder="Username (e.g. officer2)"
+                placeholder="Username (for example, officer2)"
                 value={form.username}
                 onChange={(e) => setForm({ ...form, username: e.target.value })}
               />
               <input
                 required
+                aria-label="Password"
                 type="password"
                 className="form-control form-control-sm"
-                placeholder="Password (min 6 chars)"
+                placeholder="Password (at least 6 characters)"
                 value={form.password}
                 onChange={(e) => setForm({ ...form, password: e.target.value })}
               />
               <input
                 required
+                aria-label="Full Name"
                 className="form-control form-control-sm"
                 placeholder="Full Name"
                 value={form.name}
@@ -233,24 +254,27 @@ export const SuperAdminPanel: React.FC = () => {
               />
               <input
                 type="email"
+                aria-label="Work email (optional)"
                 className="form-control form-control-sm"
-                placeholder="Official Email (optional)"
+                placeholder="Work email (optional)"
                 value={form.email}
                 onChange={(e) => setForm({ ...form, email: e.target.value })}
               />
-              <select
-                className="form-select form-select-sm"
+              <CustomSelect
+                size="sm"
+                ariaLabel="Staff Role"
                 value={form.role}
-                onChange={(e) =>
-                  setForm({ ...form, role: e.target.value as 'ADMIN' | 'OFFICER' | 'SUPER_ADMIN' })
+                onChange={(val) =>
+                  setForm({ ...form, role: val as 'ADMIN' | 'OFFICER' | 'SUPER_ADMIN' })
                 }
-              >
-                <option value="OFFICER">OFFICER (Field Portal)</option>
-                <option value="ADMIN">ADMIN (State Command)</option>
-                <option value="SUPER_ADMIN">SUPER_ADMIN</option>
-              </select>
+                options={[
+                  { value: 'OFFICER', label: 'Field Officer' },
+                  { value: 'ADMIN', label: 'Admin (Oversees Teams)' },
+                  { value: 'SUPER_ADMIN', label: 'Super Admin (Manages Staff)' }
+                ]}
+              />
               <button type="submit" className="btn btn-sm fmr-btn-olive fw-semibold mt-1">
-                Create Staff User
+                Add Staff Account
               </button>
             </div>
           </form>
@@ -259,20 +283,25 @@ export const SuperAdminPanel: React.FC = () => {
         <div className="col-lg-8">
           <div className="card fmr-card shadow-sm">
             <div className="card-header fmr-card-header d-flex justify-content-between align-items-center small fw-semibold">
-              <span>Registered Staff Accounts ({users.length})</span>
-              <button type="button" onClick={load} className="btn btn-sm btn-outline-light">
-                <FontAwesomeIcon icon={faRotate} spin={loading} />
+              <span>Staff Accounts ({users.length})</span>
+              <button
+                type="button"
+                aria-label="Refresh staff list"
+                onClick={load}
+                className="btn btn-sm btn-outline-light"
+              >
+                <FontAwesomeIcon icon={faRotate} spin={loading} aria-hidden="true" />
               </button>
             </div>
             <div className="table-responsive">
               <table className="table table-hover align-middle mb-0 small">
                 <thead className="fmr-table-head">
                   <tr>
-                    <th>Username</th>
-                    <th>Role</th>
-                    <th>Email</th>
-                    <th>Status</th>
-                    <th>Actions</th>
+                    <th scope="col">Username</th>
+                    <th scope="col">Role</th>
+                    <th scope="col">Email</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Manage</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -290,7 +319,7 @@ export const SuperAdminPanel: React.FC = () => {
                       <td>{u.email || <span className="text-secondary">—</span>}</td>
                       <td>
                         <span className={`badge ${u.isActive ? 'fmr-badge-olive' : 'bg-danger'}`}>
-                          {u.isActive ? 'Active' : 'Disabled'}
+                          {u.isActive ? 'Active' : 'Turned Off'}
                         </span>
                       </td>
                       <td>
@@ -299,9 +328,17 @@ export const SuperAdminPanel: React.FC = () => {
                             type="button"
                             className="btn btn-sm btn-outline-dark"
                             onClick={() => void handleToggleActive(u)}
-                            title={u.isActive ? 'Disable' : 'Enable'}
+                            title={u.isActive ? 'Turn off account' : 'Turn on account'}
+                            aria-label={
+                              u.isActive
+                                ? `Turn off account for ${u.username}`
+                                : `Turn on account for ${u.username}`
+                            }
                           >
-                            <FontAwesomeIcon icon={u.isActive ? faUserXmark : faUserCheck} />
+                            <FontAwesomeIcon
+                              icon={u.isActive ? faUserXmark : faUserCheck}
+                              aria-hidden="true"
+                            />
                           </button>
                           <button
                             type="button"
@@ -310,25 +347,28 @@ export const SuperAdminPanel: React.FC = () => {
                               setEmailModalUser(u);
                               setEditEmailValue(u.email || '');
                             }}
-                            title="Edit Email"
+                            title="Change email"
+                            aria-label={`Change email for ${u.username}`}
                           >
-                            <FontAwesomeIcon icon={faPen} />
+                            <FontAwesomeIcon icon={faPen} aria-hidden="true" />
                           </button>
                           <button
                             type="button"
                             className="btn btn-sm btn-outline-dark"
                             onClick={() => setResetModalUser(u)}
-                            title="Reset Password"
+                            title="Change password"
+                            aria-label={`Change password for ${u.username}`}
                           >
-                            <FontAwesomeIcon icon={faKey} />
+                            <FontAwesomeIcon icon={faKey} aria-hidden="true" />
                           </button>
                           <button
                             type="button"
                             className="btn btn-sm btn-outline-dark"
                             onClick={() => void openHistoryModal(u)}
-                            title="Login History"
+                            title="View login history"
+                            aria-label={`View login history for ${u.username}`}
                           >
-                            <FontAwesomeIcon icon={faClock} />
+                            <FontAwesomeIcon icon={faClock} aria-hidden="true" />
                           </button>
                         </div>
                       </td>
@@ -343,23 +383,31 @@ export const SuperAdminPanel: React.FC = () => {
 
       {/* Edit Email Modal */}
       {emailModalUser && (
-        <div className="modal show d-block bg-dark bg-opacity-50" tabIndex={-1}>
+        <div
+          className="modal show d-block bg-dark bg-opacity-50"
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Change Email for ${emailModalUser.username}`}
+          tabIndex={-1}
+        >
           <div className="modal-dialog">
             <form className="modal-content" onSubmit={saveEmail}>
               <div className="modal-header fmr-card-header">
                 <h5 className="modal-title fw-bold">
-                  <FontAwesomeIcon icon={faEnvelope} className="me-2" />
-                  Update Email ({emailModalUser.username})
+                  <FontAwesomeIcon icon={faEnvelope} className="me-2" aria-hidden="true" />
+                  Change Email for {emailModalUser.username}
                 </h5>
                 <button
                   type="button"
                   className="btn-close btn-close-white"
+                  aria-label="Close"
                   onClick={() => setEmailModalUser(null)}
                 />
               </div>
               <div className="modal-body">
                 <input
                   type="email"
+                  aria-label="Work email address"
                   className="form-control"
                   value={editEmailValue}
                   onChange={(e) => setEditEmailValue(e.target.value)}
@@ -372,7 +420,7 @@ export const SuperAdminPanel: React.FC = () => {
                   className="btn btn-sm btn-secondary"
                   onClick={() => setEmailModalUser(null)}
                 >
-                  Cancel
+                  Keep Current Email
                 </button>
                 <button type="submit" disabled={savingEmail} className="btn btn-sm fmr-btn-olive">
                   {savingEmail ? 'Saving...' : 'Save Email'}
@@ -385,26 +433,36 @@ export const SuperAdminPanel: React.FC = () => {
 
       {/* Reset Password Modal */}
       {resetModalUser && (
-        <div className="modal show d-block bg-dark bg-opacity-50" tabIndex={-1}>
+        <div
+          className="modal show d-block bg-dark bg-opacity-50"
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Set New Password for ${resetModalUser.username}`}
+          tabIndex={-1}
+        >
           <div className="modal-dialog">
             <form className="modal-content" onSubmit={submitResetPassword}>
               <div className="modal-header fmr-card-header">
-                <h5 className="modal-title fw-bold">Reset Password ({resetModalUser.username})</h5>
+                <h5 className="modal-title fw-bold">
+                  Set New Password for {resetModalUser.username}
+                </h5>
                 <button
                   type="button"
                   className="btn-close btn-close-white"
+                  aria-label="Close"
                   onClick={() => setResetModalUser(null)}
                 />
               </div>
               <div className="modal-body">
                 <input
                   type="password"
+                  aria-label="New password"
                   required
                   minLength={6}
                   className="form-control"
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
-                  placeholder="Enter new password (min 6 chars)"
+                  placeholder="Enter a new password (at least 6 characters)"
                 />
               </div>
               <div className="modal-footer">
@@ -413,14 +471,14 @@ export const SuperAdminPanel: React.FC = () => {
                   className="btn btn-sm btn-secondary"
                   onClick={() => setResetModalUser(null)}
                 >
-                  Cancel
+                  Keep Current Password
                 </button>
                 <button
                   type="submit"
                   disabled={savingPassword}
                   className="btn btn-sm fmr-btn-olive"
                 >
-                  {savingPassword ? 'Resetting...' : 'Reset Password'}
+                  {savingPassword ? 'Saving...' : 'Save New Password'}
                 </button>
               </div>
             </form>
@@ -430,28 +488,35 @@ export const SuperAdminPanel: React.FC = () => {
 
       {/* History Modal */}
       {historyModalUser && (
-        <div className="modal show d-block bg-dark bg-opacity-50" tabIndex={-1}>
+        <div
+          className="modal show d-block bg-dark bg-opacity-50"
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Login History for ${historyModalUser.username}`}
+          tabIndex={-1}
+        >
           <div className="modal-dialog modal-lg">
             <div className="modal-content">
               <div className="modal-header fmr-card-header">
                 <h5 className="modal-title fw-bold">
-                  Security &amp; Login History: {historyModalUser.username}
+                  Login History for {historyModalUser.username}
                 </h5>
                 <button
                   type="button"
                   className="btn-close btn-close-white"
+                  aria-label="Close"
                   onClick={() => setHistoryModalUser(null)}
                 />
               </div>
               <div className="modal-body small">
                 {loadingLogs ? (
-                  <p className="text-secondary">Loading history...</p>
+                  <p className="text-secondary">Loading login history...</p>
                 ) : (
                   <div className="row g-3">
                     <div className="col-md-6">
-                      <h6 className="fw-bold">Recent Logins</h6>
+                      <h6 className="fw-bold">Recent Sign-Ins</h6>
                       {loginLogs.length === 0 ? (
-                        <p className="text-secondary">No login records.</p>
+                        <p className="text-secondary">This person has not signed in yet.</p>
                       ) : (
                         <ul className="list-group list-group-flush">
                           {loginLogs.map((l) => (
@@ -463,7 +528,7 @@ export const SuperAdminPanel: React.FC = () => {
                               <span
                                 className={`badge ${l.success ? 'fmr-badge-olive' : 'bg-danger'}`}
                               >
-                                {l.success ? 'Success' : 'Failed'}
+                                {l.success ? 'Signed in' : 'Failed'}
                               </span>
                             </li>
                           ))}
@@ -471,15 +536,20 @@ export const SuperAdminPanel: React.FC = () => {
                       )}
                     </div>
                     <div className="col-md-6">
-                      <h6 className="fw-bold">Password Resets</h6>
+                      <h6 className="fw-bold">Password Changes</h6>
                       {resetLogs.length === 0 ? (
-                        <p className="text-secondary">No password resets.</p>
+                        <p className="text-secondary">No password changes yet.</p>
                       ) : (
                         <ul className="list-group list-group-flush">
                           {resetLogs.map((r) => (
                             <li key={r.id} className="list-group-item px-0">
-                              <FontAwesomeIcon icon={faCheckCircle} className="me-1 text-success" />
-                              {new Date(r.createdAt).toLocaleString()} by {r.resetBy ?? 'System'}
+                              <FontAwesomeIcon
+                                icon={faCheckCircle}
+                                className="me-1 text-success"
+                                aria-hidden="true"
+                              />
+                              {new Date(r.createdAt).toLocaleString()} — changed by{' '}
+                              {r.resetBy ?? 'the system'}
                             </li>
                           ))}
                         </ul>

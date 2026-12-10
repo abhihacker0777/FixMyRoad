@@ -58,17 +58,17 @@ export const PortalSettings: React.FC = () => {
       });
       const json = (await res.json()) as { user?: typeof user; error?: string };
       if (!res.ok) {
-        throw new Error(json.error || 'Could not save settings.');
+        throw new Error(json.error || "We couldn't save your settings. Try again.");
       }
       if (json.user) {
         setUser(json.user);
       }
       setNewPassword('');
-      setMessage({ type: 'success', text: 'Settings updated successfully.' });
+      setMessage({ type: 'success', text: 'We saved your settings.' });
     } catch (err) {
       setMessage({
         type: 'error',
-        text: err instanceof Error ? err.message : 'Could not save settings.'
+        text: err instanceof Error ? err.message : "We couldn't save your settings. Try again."
       });
     } finally {
       setSaving(false);
@@ -82,12 +82,12 @@ export const PortalSettings: React.FC = () => {
         style={{ background: 'linear-gradient(135deg, #2B313B 0%, #273318 100%)' }}
       >
         <div className="small text-uppercase fw-bold mb-1" style={{ color: '#F9C36A' }}>
-          Portal Preferences
+          Your Account
         </div>
-        <h1 className="h3 fw-bold mb-1">Official Account &amp; Notification Settings</h1>
+        <h1 className="h3 fw-bold mb-1">Your Profile &amp; Alert Settings</h1>
         <p className="small mb-0 text-light">
-          Configure your profile, notification email address, alert preferences, and view your
-          verified access history.
+          Update your name, email, and password. Choose which email alerts you want and check recent
+          sign-ins.
         </p>
       </div>
 
@@ -99,36 +99,47 @@ export const PortalSettings: React.FC = () => {
                 icon={faShieldHalved}
                 className="me-2"
                 style={{ color: '#F9C36A' }}
+                aria-hidden="true"
               />
-              Account Configuration ({user?.role ?? 'STAFF'})
+              Your Account Details ({user?.role ?? 'STAFF'})
             </div>
             <div className="card-body d-flex flex-column gap-3">
               {message && (
                 <div
                   className={`alert ${message.type === 'success' ? 'alert-success' : 'alert-danger'} py-2 small mb-0`}
                 >
-                  <FontAwesomeIcon icon={faCheckCircle} className="me-1" />
+                  <FontAwesomeIcon icon={faCheckCircle} className="me-1" aria-hidden="true" />
                   {message.text}
                 </div>
               )}
 
               <div>
-                <label className="form-label small fw-bold text-uppercase">Full Name</label>
+                <label
+                  htmlFor="portalSettingsName"
+                  className="form-label small fw-bold text-uppercase"
+                >
+                  Full Name
+                </label>
                 <input
+                  id="portalSettingsName"
                   type="text"
                   className="form-control"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  placeholder="Officer / Admin Name"
+                  placeholder="Your full name"
                 />
               </div>
 
               <div>
-                <label className="form-label small fw-bold text-uppercase">
-                  <FontAwesomeIcon icon={faEnvelope} className="me-1" />
-                  Official Email for Notifications
+                <label
+                  htmlFor="portalSettingsEmail"
+                  className="form-label small fw-bold text-uppercase"
+                >
+                  <FontAwesomeIcon icon={faEnvelope} className="me-1" aria-hidden="true" />
+                  Email for Road Alerts
                 </label>
                 <input
+                  id="portalSettingsEmail"
                   type="email"
                   className="form-control"
                   value={email}
@@ -136,14 +147,19 @@ export const PortalSettings: React.FC = () => {
                   placeholder="officer@agency.gov.in"
                 />
                 <div className="form-text small">
-                  Ticket dispatches, escalation breaches, and status updates are sent to this email.
+                  We send new repair jobs, missed-deadline alerts, and status changes to this email.
                 </div>
               </div>
 
               <div className="form-check form-switch p-3 rounded border bg-light d-flex justify-content-between align-items-center">
                 <label className="form-check-label small fw-semibold" htmlFor="emailNotifSwitch">
-                  <FontAwesomeIcon icon={faBell} className="me-2" style={{ color: '#D99B4E' }} />
-                  Enable SLA Breach &amp; Dispatch Email Alerts
+                  <FontAwesomeIcon
+                    icon={faBell}
+                    className="me-2"
+                    style={{ color: 'var(--fmr-amber-text)' }}
+                    aria-hidden="true"
+                  />
+                  Email me new jobs and missed-deadline alerts
                 </label>
                 <input
                   id="emailNotifSwitch"
@@ -155,23 +171,27 @@ export const PortalSettings: React.FC = () => {
               </div>
 
               <div>
-                <label className="form-label small fw-bold text-uppercase">
-                  <FontAwesomeIcon icon={faKey} className="me-1" />
+                <label
+                  htmlFor="portalSettingsPassword"
+                  className="form-label small fw-bold text-uppercase"
+                >
+                  <FontAwesomeIcon icon={faKey} className="me-1" aria-hidden="true" />
                   Change Password (Optional)
                 </label>
                 <input
+                  id="portalSettingsPassword"
                   type="password"
                   className="form-control"
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
-                  placeholder="Leave blank to keep existing password"
+                  placeholder="Leave blank to keep your current password"
                 />
               </div>
 
               <div>
                 <button type="submit" disabled={saving} className="btn fmr-btn-olive fw-semibold">
-                  <FontAwesomeIcon icon={faFloppyDisk} className="me-2" />
-                  {saving ? 'Saving...' : 'Save Settings'}
+                  <FontAwesomeIcon icon={faFloppyDisk} className="me-2" aria-hidden="true" />
+                  {saving ? 'Saving your changes...' : 'Save My Settings'}
                 </button>
               </div>
             </div>
@@ -181,14 +201,19 @@ export const PortalSettings: React.FC = () => {
         <div className="col-lg-4">
           <div className="card fmr-card shadow-sm h-100">
             <div className="card-header fmr-card-header fw-semibold small">
-              <FontAwesomeIcon icon={faClock} className="me-2" style={{ color: '#F9C36A' }} />
-              Recent Login History
+              <FontAwesomeIcon
+                icon={faClock}
+                className="me-2"
+                style={{ color: '#F9C36A' }}
+                aria-hidden="true"
+              />
+              Recent Sign-Ins
             </div>
             <div className="card-body p-0">
               {loadingHistory ? (
-                <p className="p-3 small text-secondary mb-0">Loading access logs...</p>
+                <p className="p-3 small text-secondary mb-0">Loading recent sign-ins...</p>
               ) : historyLogs.length === 0 ? (
-                <p className="p-3 small text-secondary mb-0">No login history recorded yet.</p>
+                <p className="p-3 small text-secondary mb-0">No sign-ins yet.</p>
               ) : (
                 <ul className="list-group list-group-flush small">
                   {historyLogs.map((log) => (
@@ -203,7 +228,7 @@ export const PortalSettings: React.FC = () => {
                         </div>
                       </div>
                       <span className={`badge ${log.success ? 'fmr-badge-olive' : 'bg-danger'}`}>
-                        {log.success ? 'OK' : 'FAIL'}
+                        {log.success ? 'Signed in' : 'Failed'}
                       </span>
                     </li>
                   ))}

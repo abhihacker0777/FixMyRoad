@@ -7,7 +7,14 @@ import { useDraftStore } from '@/stores/draftStore';
 
 const LocationPicker = dynamic(
   () => import('@/components/LocationPicker').then((m) => m.LocationPicker),
-  { ssr: false, loading: () => <div className="border rounded p-4">Loading map…</div> }
+  {
+    ssr: false,
+    loading: () => (
+      <div className="border rounded p-4" style={{ minHeight: '330px' }}>
+        Loading map…
+      </div>
+    )
+  }
 );
 
 interface Step2LocationProps {
@@ -25,16 +32,16 @@ export const Step2Location: React.FC<Step2LocationProps> = ({ onNext, onBack }) 
   return (
     <div>
       <h2 className="h5 fw-bold mb-1" style={{ color: '#2B313B' }}>
-        Step 2: Pin Exact Location
+        Step 2: Mark where the problem is
       </h2>
       <p className="small mb-3" style={{ color: '#5C636E' }}>
-        Enter the street/landmark and adjust the map pin if needed.
+        Type the street or a nearby landmark, then move the map pin to match.
       </p>
 
       <div className="row g-3 mb-3">
         <div className="col-md-9">
           <label className="form-label fw-semibold" htmlFor="step2Address">
-            Street / Landmark Address *
+            Street or nearby landmark *
           </label>
           <input
             id="step2Address"
@@ -101,7 +108,7 @@ export const Step2Location: React.FC<Step2LocationProps> = ({ onNext, onBack }) 
               }
             }}
           >
-            {geo.loading ? 'Locating…' : 'Use My GPS'}
+            {geo.loading ? 'Finding your location…' : 'Use my current location'}
           </button>
         </div>
       </div>
@@ -114,7 +121,7 @@ export const Step2Location: React.FC<Step2LocationProps> = ({ onNext, onBack }) 
 
       <div className="d-flex justify-content-between mt-4">
         <button type="button" className="btn btn-outline-secondary" onClick={onBack}>
-          ← Back
+          ← Back to photo
         </button>
         <button
           type="button"
@@ -125,7 +132,7 @@ export const Step2Location: React.FC<Step2LocationProps> = ({ onNext, onBack }) 
             onNext();
           }}
         >
-          Next: Hazard Details →
+          Next: Describe the problem →
         </button>
       </div>
     </div>

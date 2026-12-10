@@ -41,11 +41,11 @@ export default function AdminAuditPage() {
         >
           <div>
             <div className="small text-uppercase fw-bold mb-1" style={{ color: '#F9C36A' }}>
-              RTI Section 4(1)(b) Compliance
+              Public Record &amp; Transparency Log
             </div>
-            <h1 className="h3 fw-bold mb-1">National Audit Trail</h1>
+            <h1 className="h3 fw-bold mb-1">Activity History</h1>
             <p className="small mb-0 text-light">
-              {filtered.length} events · Immutable chronological activity log
+              {filtered.length} actions recorded in order. Records cannot be changed or deleted.
             </p>
           </div>
           <button
@@ -53,26 +53,34 @@ export default function AdminAuditPage() {
             onClick={() => void refetch()}
             className="btn btn-sm btn-outline-light fw-semibold"
           >
-            <FontAwesomeIcon icon={faRotate} spin={isLoading} className="me-1" />
-            Refresh
+            <FontAwesomeIcon icon={faRotate} spin={isLoading} className="me-1" aria-hidden="true" />
+            Refresh Activity
           </button>
         </div>
 
         {/* Actor Filter Bar */}
         <div className="d-flex flex-wrap align-items-center gap-2 mb-3">
           <span className="small fw-bold text-secondary">
-            <FontAwesomeIcon icon={faFilter} className="me-1" />
-            Filter by actor:
+            <FontAwesomeIcon icon={faFilter} className="me-1" aria-hidden="true" />
+            Show actions by:
           </span>
           <div className="btn-group btn-group-sm">
-            {(['ALL', 'CITIZEN', 'OFFICER', 'SYSTEM', 'ADMIN'] as const).map((actor) => (
+            {(
+              [
+                ['ALL', 'All'],
+                ['CITIZEN', 'Citizens'],
+                ['OFFICER', 'Officers'],
+                ['SYSTEM', 'System'],
+                ['ADMIN', 'Admins']
+              ] as const
+            ).map(([actor, label]) => (
               <button
                 key={actor}
                 type="button"
                 onClick={() => setActorFilter(actor)}
                 className={`btn fw-semibold ${actorFilter === actor ? 'fmr-btn-olive' : 'btn-outline-dark'}`}
               >
-                {actor}
+                {label}
               </button>
             ))}
           </div>
@@ -80,30 +88,30 @@ export default function AdminAuditPage() {
 
         <div className="card fmr-card shadow-sm">
           <div className="card-header fmr-card-header fw-semibold small">
-            Immutable Grievance &amp; Staff Activity ({filtered.length})
+            Locked History of Reports &amp; Staff Actions ({filtered.length})
           </div>
           <div className="table-responsive">
             <table className="table table-hover align-middle mb-0 small">
               <thead className="fmr-table-head">
                 <tr>
-                  <th>Grievance Code</th>
-                  <th>Action</th>
-                  <th>Actor</th>
-                  <th>Details</th>
-                  <th>Timestamp</th>
+                  <th scope="col">Report ID</th>
+                  <th scope="col">What Happened</th>
+                  <th scope="col">Who Did It</th>
+                  <th scope="col">Details</th>
+                  <th scope="col">Date &amp; Time</th>
                 </tr>
               </thead>
               <tbody>
                 {isLoading ? (
                   <tr>
                     <td colSpan={5} className="text-secondary py-3">
-                      Loading audit logs...
+                      Loading activity history...
                     </td>
                   </tr>
                 ) : filtered.length === 0 ? (
                   <tr>
                     <td colSpan={5} className="text-secondary py-3">
-                      No audit entries yet.
+                      No activity recorded yet.
                     </td>
                   </tr>
                 ) : (

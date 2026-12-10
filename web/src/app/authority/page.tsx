@@ -15,6 +15,8 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { CustomSelect } from '@/components/CustomSelect';
 import { GoogleDetailMap } from '@/components/GoogleDetailMap';
 import { SlaCountdown } from '@/components/SlaCountdown';
 import { StatusBadge } from '@/components/StatusBadge';
@@ -41,6 +43,7 @@ interface OfficerComplaint {
 }
 
 export default function AuthorityPage() {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
   const [activeTab, setActiveTab] = useState<'ACTIVE' | 'RESOLVED'>('ACTIVE');
   const [selectedComplaint, setSelectedComplaint] = useState<OfficerComplaint | null>(null);
@@ -78,7 +81,7 @@ export default function AuthorityPage() {
       });
       if (!res.ok) {
         const err = (await res.json().catch(() => ({}))) as { error?: string };
-        throw new Error(err.error || 'Update failed');
+        throw new Error(err.error || "We couldn't save your update. Try again.");
       }
     },
     onSuccess: () => {
@@ -95,10 +98,10 @@ export default function AuthorityPage() {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({
-          reason: 'Local Authority SLA timeout - Escalated to Central Command Center'
+          reason: 'Missed the repair deadline — sent to Central Command.'
         })
       });
-      if (!res.ok) throw new Error('Escalation failed');
+      if (!res.ok) throw new Error("We couldn't send this report higher up. Try again.");
     },
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['officer-complaints'] });
@@ -110,10 +113,10 @@ export default function AuthorityPage() {
     setUploadingPhoto(true);
     try {
       const formData = new FormData();
-      formData.append('file', file);
+      formData.append('image', file);
       const res = await fetch('/api/uploads', { method: 'POST', body: formData });
-      const json = (await res.json()) as { url?: string };
-      if (json.url) setResolutionPhoto(json.url);
+      const json = (await res.json()) as { photoUrl?: string };
+      if (json.photoUrl) setResolutionPhoto(json.photoUrl);
     } finally {
       setUploadingPhoto(false);
     }
@@ -138,13 +141,10 @@ export default function AuthorityPage() {
           <div>
             <div className="small text-uppercase fw-bold mb-1" style={{ color: '#F9C36A' }}>
               <FontAwesomeIcon icon={faShieldHalved} className="me-2" />
-              Tier-1 Local Authority Field Operations Portal
+              {t('officer_portal_eyebrow')}
             </div>
-            <h1 className="h3 fw-bold mb-1">My Complaint Queue &amp; Dispatch</h1>
-            <p className="small mb-0 text-light">
-              Complaints remain under local control. Unresolved cases past SLA automatically
-              escalate to the State Authority.
-            </p>
+            <h1 className="h3 fw-bold mb-1">{t('officer_portal_title')}</h1>
+            <p className="small mb-0 text-light">{t('officer_portal_sub')}</p>
           </div>
           <div className="d-flex gap-2 flex-wrap">
             <div className="px-3 py-2 rounded-3 text-center border border-secondary bg-dark bg-opacity-50">
@@ -153,7 +153,7 @@ export default function AuthorityPage() {
                 className="small text-uppercase"
                 style={{ color: '#F9C36A', fontSize: '0.7rem' }}
               >
-                Active
+                {t('officer_active')}
               </div>
             </div>
             <div className="px-3 py-2 rounded-3 text-center border border-secondary bg-dark bg-opacity-50">
@@ -164,7 +164,7 @@ export default function AuthorityPage() {
                 className="small text-uppercase"
                 style={{ color: '#F9C36A', fontSize: '0.7rem' }}
               >
-                Overdue
+                {t('officer_overdue')}
               </div>
             </div>
             <div className="px-3 py-2 rounded-3 text-center border border-secondary bg-dark bg-opacity-50">
@@ -173,7 +173,7 @@ export default function AuthorityPage() {
                 className="small text-uppercase"
                 style={{ color: '#F9C36A', fontSize: '0.7rem' }}
               >
-                Resolved
+                {t('officer_resolved')}
               </div>
             </div>
           </div>
@@ -182,8 +182,9 @@ export default function AuthorityPage() {
         {overdue.length > 0 && (
           <div className="alert alert-warning d-flex align-items-center justify-content-between mb-4">
             <div className="small fw-semibold">
-              <FontAwesomeIcon icon={faTriangleExclamation} className="me-2" />
-              <strong>{overdue.length}</strong> grievance(s) have exceeded SLA or been escalated to
+              <FontAwesomeIcon icon={faTriangleExclamation} className="me-2" aria-hidden="true" />
+              Needs urgent action: <strong>{overdue.length}</strong>{' '}
+              {overdue.length === 1 ? 'report is' : 'reports are'} past the deadline or sent to
               State Command.
             </div>
           </div>
@@ -197,14 +198,14 @@ export default function AuthorityPage() {
               onClick={() => setActiveTab('ACTIVE')}
               className={`btn btn-sm fw-semibold ${activeTab === 'ACTIVE' ? 'fmr-btn-olive' : 'btn-outline-dark'}`}
             >
-              Active Queue ({active.length})
+              {t('officer_tab_active')} ({active.length})
             </button>
             <button
               type="button"
               onClick={() => setActiveTab('RESOLVED')}
               className={`btn btn-sm fw-semibold ${activeTab === 'RESOLVED' ? 'fmr-btn-olive' : 'btn-outline-dark'}`}
             >
-              Resolved ({resolved.length})
+              {t('officer_tab_resolved')} ({resolved.length})
             </button>
           </div>
           <button
@@ -213,14 +214,14 @@ export default function AuthorityPage() {
             className="btn btn-sm btn-outline-dark fw-semibold"
           >
             <FontAwesomeIcon icon={faRotate} spin={isLoading} className="me-1" />
-            Refresh Queue
+            {t('officer_refresh')}
           </button>
         </div>
 
         {/* Card-Based Field Queue */}
         {filtered.length === 0 ? (
           <div className="card fmr-card shadow-sm p-5 text-center text-secondary small">
-            No complaints in this view.
+            You have no road reports here right now.
           </div>
         ) : (
           <div className="d-flex flex-column gap-3">
@@ -260,22 +261,26 @@ export default function AuthorityPage() {
                           <StatusBadge status={c.status} />
                           {c.escalationLevel > 0 && (
                             <span className="badge bg-danger">
-                              ESCALATED TO COMMAND CENTER (L{c.escalationLevel})
+                              SENT TO COMMAND CENTER (LEVEL {c.escalationLevel})
                             </span>
                           )}
                         </div>
                         <div className="small fw-semibold" style={{ color: '#2B313B' }}>
-                          {c.category} · Severity: {c.severity} · {c.roadCategory}
+                          {c.category} · Urgency: {c.severity} · {c.roadCategory}
                         </div>
                         <div className="small text-secondary">
-                          <FontAwesomeIcon icon={faLocationDot} className="me-1" />
+                          <FontAwesomeIcon
+                            icon={faLocationDot}
+                            className="me-1"
+                            aria-hidden="true"
+                          />
                           {c.address}
                         </div>
                         <div className="d-flex flex-wrap align-items-center gap-2 small">
-                          <SlaCountdown deadline={c.slaDeadline} status={c.status} />
+                          <SlaCountdown deadline={c.slaDeadline} status={c.status} compact />
                           {isBreached && (
                             <span className="text-danger fw-semibold">
-                              SLA Breached · Transferred to Ministry
+                              Past deadline · Sent to the Ministry
                             </span>
                           )}
                         </div>
@@ -293,16 +298,17 @@ export default function AuthorityPage() {
                               setNewStatus(c.status === 'SUBMITTED' ? 'IN_PROGRESS' : 'RESOLVED');
                             }}
                           >
-                            <FontAwesomeIcon icon={faWrench} className="me-1" />
-                            Update Status
+                            <FontAwesomeIcon icon={faWrench} className="me-1" aria-hidden="true" />
+                            Update Repair
                           </button>
                           <button
                             type="button"
                             className="btn btn-sm btn-outline-danger"
                             onClick={() => escalateMutation.mutate(c.id)}
-                            title="Simulate SLA Escalation"
+                            title="Send past-due report to higher office"
+                            aria-label={`Send ${c.complaintCode} to higher office`}
                           >
-                            <FontAwesomeIcon icon={faFire} />
+                            <FontAwesomeIcon icon={faFire} aria-hidden="true" />
                           </button>
                         </>
                       )}
@@ -311,8 +317,8 @@ export default function AuthorityPage() {
                         className="btn btn-sm btn-outline-dark fw-semibold"
                         onClick={() => setInspectComplaint(c)}
                       >
-                        <FontAwesomeIcon icon={faEye} className="me-1" />
-                        Inspect
+                        <FontAwesomeIcon icon={faEye} className="me-1" aria-hidden="true" />
+                        Check Report
                       </button>
                     </div>
                   </div>
@@ -324,7 +330,13 @@ export default function AuthorityPage() {
 
         {/* Inspect Modal */}
         {inspectComplaint && (
-          <div className="modal show d-block bg-dark bg-opacity-50" tabIndex={-1}>
+          <div
+            className="modal show d-block bg-dark bg-opacity-50"
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Inspect Grievance: ${inspectComplaint.complaintCode}`}
+            tabIndex={-1}
+          >
             <div className="modal-dialog modal-lg modal-dialog-scrollable">
               <div className="modal-content">
                 <div className="modal-header fmr-card-header">
@@ -334,6 +346,7 @@ export default function AuthorityPage() {
                   <button
                     type="button"
                     className="btn-close btn-close-white"
+                    aria-label="Close"
                     onClick={() => setInspectComplaint(null)}
                   />
                 </div>
@@ -342,22 +355,22 @@ export default function AuthorityPage() {
                     <StatusBadge status={inspectComplaint.status} />
                     <span className="badge fmr-badge-amber">{inspectComplaint.severity}</span>
                     <span className="badge fmr-badge-steel">{inspectComplaint.category}</span>
-                    <SlaCountdown
-                      deadline={inspectComplaint.slaDeadline}
-                      status={inspectComplaint.status}
-                    />
                   </div>
+                  <SlaCountdown
+                    deadline={inspectComplaint.slaDeadline}
+                    status={inspectComplaint.status}
+                  />
                   <p className="small mb-0">
-                    <strong>Address:</strong> {inspectComplaint.address}
+                    <strong>Where it is:</strong> {inspectComplaint.address}
                   </p>
                   {inspectComplaint.description && (
                     <p className="small mb-0">
-                      <strong>Description:</strong> {inspectComplaint.description}
+                      <strong>What&apos;s wrong:</strong> {inspectComplaint.description}
                     </p>
                   )}
                   <div className="row g-3">
                     <div className="col-md-6">
-                      <div className="small fw-bold mb-1">Citizen Evidence Photo</div>
+                      <div className="small fw-bold mb-1">Photo from Citizen</div>
                       <img
                         src={inspectComplaint.photoUrl}
                         alt={inspectComplaint.complaintCode}
@@ -379,14 +392,14 @@ export default function AuthorityPage() {
                     href={`/authority/inspect/${inspectComplaint.complaintCode}`}
                     className="btn btn-sm fmr-btn-olive"
                   >
-                    Open Full Inspection Page
+                    See Full Report &amp; History
                   </Link>
                   <button
                     type="button"
                     className="btn btn-sm btn-secondary"
                     onClick={() => setInspectComplaint(null)}
                   >
-                    Close
+                    Close Details
                   </button>
                 </div>
               </div>
@@ -415,36 +428,44 @@ export default function AuthorityPage() {
                   <button
                     type="button"
                     className="btn-close btn-close-white"
+                    aria-label="Close"
                     onClick={() => setSelectedComplaint(null)}
                   />
                 </div>
                 <div className="modal-body d-flex flex-column gap-3">
                   <div>
-                    <label className="form-label small fw-bold">New Status</label>
-                    <select
-                      className="form-select"
+                    <label htmlFor="officerStatusSelect" className="form-label small fw-bold">
+                      New Status
+                    </label>
+                    <CustomSelect
+                      id="officerStatusSelect"
+                      ariaLabel="New Status"
                       value={newStatus}
-                      onChange={(e) => setNewStatus(e.target.value)}
-                    >
-                      <option value="IN_PROGRESS">IN_PROGRESS (Work Started)</option>
-                      <option value="RESOLVED">RESOLVED (Repaired &amp; Closed)</option>
-                      <option value="REJECTED">REJECTED (Invalid / Duplicate)</option>
-                    </select>
+                      onChange={setNewStatus}
+                      options={[
+                        { value: 'IN_PROGRESS', label: 'IN_PROGRESS (Work Started)' },
+                        { value: 'RESOLVED', label: 'RESOLVED (Repaired & Closed)' },
+                        { value: 'REJECTED', label: 'REJECTED (Invalid / Duplicate)' }
+                      ]}
+                    />
                   </div>
                   <div>
-                    <label className="form-label small fw-bold">Field Remarks</label>
+                    <label htmlFor="officerRemarksInput" className="form-label small fw-bold">
+                      Field Remarks
+                    </label>
                     <textarea
+                      id="officerRemarksInput"
                       className="form-control"
                       rows={3}
                       value={resolutionRemarks}
                       onChange={(e) => setResolutionRemarks(e.target.value)}
-                      placeholder="Describe repair work or inspection findings..."
+                      placeholder="Describe what you fixed or found at the site..."
                     />
                   </div>
                   <div>
                     <label className="form-label small fw-bold">
-                      <FontAwesomeIcon icon={faClock} className="me-1" />
-                      Resolution Proof Photo (Optional)
+                      <FontAwesomeIcon icon={faClock} className="me-1" aria-hidden="true" />
+                      Photo of Completed Fix (Optional)
                     </label>
                     <input
                       type="file"
@@ -453,12 +474,12 @@ export default function AuthorityPage() {
                       onChange={(e) => void handleResolutionUpload(e.target.files?.[0] ?? null)}
                     />
                     {uploadingPhoto && (
-                      <div className="small text-secondary mt-1">Uploading...</div>
+                      <div className="small text-secondary mt-1">Uploading your photo...</div>
                     )}
                     {resolutionPhoto && (
                       <div className="small text-success mt-1">
-                        <FontAwesomeIcon icon={faCheckCircle} className="me-1" />
-                        Proof photo attached
+                        <FontAwesomeIcon icon={faCheckCircle} className="me-1" aria-hidden="true" />
+                        You attached a repair photo
                       </div>
                     )}
                   </div>
@@ -469,14 +490,14 @@ export default function AuthorityPage() {
                     className="btn btn-sm btn-secondary"
                     onClick={() => setSelectedComplaint(null)}
                   >
-                    Cancel
+                    Keep Current Status
                   </button>
                   <button
                     type="submit"
                     disabled={updateStatus.isPending || uploadingPhoto}
                     className="btn btn-sm fmr-btn-olive"
                   >
-                    {updateStatus.isPending ? 'Saving...' : 'Save Status Update'}
+                    {updateStatus.isPending ? 'Saving update...' : 'Save Repair Update'}
                   </button>
                 </div>
               </form>

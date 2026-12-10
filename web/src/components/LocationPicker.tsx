@@ -128,8 +128,8 @@ export const LocationPicker: React.FC<LocationPickerProps> = ({
   if (!apiKey) {
     return (
       <div className="alert alert-secondary small mb-0">
-        Map preview activates when <code>NEXT_PUBLIC_GOOGLE_MAPS_BROWSER_KEY</code> is set. Current
-        coordinates: {latitude.toFixed(4)}, {longitude.toFixed(4)}
+        Map preview is off because the site map key is missing. Your pinned spot:{' '}
+        {latitude.toFixed(4)}, {longitude.toFixed(4)}
       </div>
     );
   }
@@ -140,8 +140,9 @@ export const LocationPicker: React.FC<LocationPickerProps> = ({
         <div className="input-group input-group-sm" style={{ maxWidth: '340px' }}>
           <input
             type="text"
+            aria-label="Search a nearby street or landmark"
             className="form-control"
-            placeholder="Search landmark or street..."
+            placeholder="Search a nearby street or landmark..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             onKeyDown={(e) => {
@@ -153,11 +154,12 @@ export const LocationPicker: React.FC<LocationPickerProps> = ({
           />
           <button
             type="button"
+            aria-label="Search location"
             onClick={handleAddressSearch}
             disabled={searching}
             className="btn btn-outline-dark"
           >
-            <FontAwesomeIcon icon={faMagnifyingGlass} />
+            <FontAwesomeIcon icon={faMagnifyingGlass} aria-hidden="true" />
           </button>
         </div>
 
@@ -171,8 +173,8 @@ export const LocationPicker: React.FC<LocationPickerProps> = ({
               }}
               className={`btn ${mapType === 'roadmap' ? 'fmr-btn-olive' : 'btn-outline-dark'}`}
             >
-              <FontAwesomeIcon icon={faLayerGroup} className="me-1" />
-              Map
+              <FontAwesomeIcon icon={faLayerGroup} className="me-1" aria-hidden="true" />
+              Street Map
             </button>
             <button
               type="button"
@@ -182,16 +184,17 @@ export const LocationPicker: React.FC<LocationPickerProps> = ({
               }}
               className={`btn ${mapType === 'hybrid' ? 'fmr-btn-olive' : 'btn-outline-dark'}`}
             >
-              Satellite
+              Satellite View
             </button>
           </div>
           <button
             type="button"
             onClick={handleRecenterGps}
             className="btn btn-sm btn-outline-dark"
-            title="Recenter to my GPS"
+            title="Jump to my current location"
+            aria-label="Jump to my current location"
           >
-            <FontAwesomeIcon icon={faCrosshairs} />
+            <FontAwesomeIcon icon={faCrosshairs} aria-hidden="true" />
           </button>
         </div>
       </div>

@@ -45,13 +45,12 @@ export default function AdminLeaderboardPage() {
           style={{ background: 'linear-gradient(135deg, #2B313B 0%, #273318 100%)' }}
         >
           <div className="small text-uppercase fw-bold mb-1" style={{ color: '#F9C36A' }}>
-            <FontAwesomeIcon icon={faTrophy} className="me-1" />
-            Inter-Agency Public Accountability
+            <FontAwesomeIcon icon={faTrophy} className="me-1" aria-hidden="true" />
+            Agency Performance
           </div>
-          <h1 className="h3 fw-bold mb-1">National Road Redressal Leaderboard</h1>
+          <h1 className="h3 fw-bold mb-1">Road Agency Rankings</h1>
           <p className="small mb-0 text-light">
-            Ranking civic road agencies by statutory turnaround time, breach mitigation, and
-            verified repairs.
+            See which road teams fix problems on time and finish verified repairs.
           </p>
         </div>
 
@@ -66,12 +65,13 @@ export default function AdminLeaderboardPage() {
                     <div>
                       <div className="d-flex justify-content-between align-items-center mb-2">
                         <span className="small fw-bold text-uppercase text-secondary">
-                          {m.rank}
+                          {m.rank.replace('Rank', 'Place')}
                         </span>
                         <FontAwesomeIcon
                           icon={m.icon}
                           className="fs-4"
                           style={{ color: m.accent }}
+                          aria-hidden="true"
                         />
                       </div>
                       <h5 className="fw-bold mb-0">{agency.department}</h5>
@@ -79,7 +79,7 @@ export default function AdminLeaderboardPage() {
                     </div>
                     <div className="mt-4 pt-3 border-top">
                       <div className="d-flex justify-content-between align-items-baseline mb-1">
-                        <span className="small text-secondary fw-bold">SLA Index Score</span>
+                        <span className="small text-secondary fw-bold">On-Time Score</span>
                         <span className="h4 fw-bold mb-0">{agency.score}/100</span>
                       </div>
                       <div className="progress mb-2" style={{ height: '8px' }}>
@@ -90,7 +90,7 @@ export default function AdminLeaderboardPage() {
                       </div>
                       <div className="d-flex justify-content-between align-items-center small">
                         <span className="text-secondary">
-                          {agency.resolved}/{agency.total} resolved
+                          {agency.resolved} of {agency.total} fixed
                         </span>
                         <span className="badge fmr-badge-amber">{agency.badge}</span>
                       </div>
@@ -105,33 +105,46 @@ export default function AdminLeaderboardPage() {
         {/* Full Standings Table */}
         <div className="card fmr-card shadow-sm">
           <div className="card-header fmr-card-header fw-semibold small">
-            <FontAwesomeIcon icon={faArrowTrendUp} className="me-2" style={{ color: '#F9C36A' }} />
-            Complete Departmental Standings
+            <FontAwesomeIcon
+              icon={faArrowTrendUp}
+              className="me-2"
+              style={{ color: '#F9C36A' }}
+              aria-hidden="true"
+            />
+            All Road Teams Ranked
           </div>
           <div className="table-responsive">
             <table className="table table-hover align-middle mb-0 small">
               <thead className="fmr-table-head">
                 <tr>
-                  <th>Rank</th>
-                  <th>Agency / Department</th>
-                  <th>Type</th>
-                  <th className="text-center">Total</th>
-                  <th className="text-center">Resolved</th>
-                  <th className="text-center">Breached</th>
-                  <th className="text-end">Score</th>
+                  <th scope="col">Rank</th>
+                  <th scope="col">Road Team</th>
+                  <th scope="col">Team Type</th>
+                  <th scope="col" className="text-center">
+                    Total Reports
+                  </th>
+                  <th scope="col" className="text-center">
+                    Fixed
+                  </th>
+                  <th scope="col" className="text-center">
+                    Missed Deadline
+                  </th>
+                  <th scope="col" className="text-end">
+                    On-Time Score
+                  </th>
                 </tr>
               </thead>
               <tbody>
                 {isLoading ? (
                   <tr>
                     <td colSpan={7} className="text-center py-4 text-secondary">
-                      Loading agency standings...
+                      Loading agency rankings...
                     </td>
                   </tr>
                 ) : agencies.length === 0 ? (
                   <tr>
                     <td colSpan={7} className="text-center py-4 text-secondary">
-                      No agency data available.
+                      No road teams have reports yet.
                     </td>
                   </tr>
                 ) : (
@@ -147,14 +160,14 @@ export default function AdminLeaderboardPage() {
                           {agency.code}
                         </div>
                       </td>
-                      <td>{agency.type ?? 'MUNICIPAL_CORP'}</td>
+                      <td>{agency.type ?? 'City Council'}</td>
                       <td className="text-center fw-bold">{agency.total}</td>
                       <td className="text-center fw-bold" style={{ color: '#4B5D2A' }}>
                         {agency.resolved}
                       </td>
                       <td className="text-center fw-bold text-danger">{agency.breached}</td>
                       <td className="text-end">
-                        <span className="badge fmr-badge-steel">{agency.score} pts</span>
+                        <span className="badge fmr-badge-steel">{agency.score} / 100</span>
                       </td>
                     </tr>
                   ))

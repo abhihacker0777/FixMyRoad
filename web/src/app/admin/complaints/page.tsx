@@ -13,6 +13,7 @@ import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import React, { Suspense, useState } from 'react';
+import { CustomSelect } from '@/components/CustomSelect';
 import { StatusBadge } from '@/components/StatusBadge';
 import { AdminShell } from '@/shells/AdminShell';
 
@@ -82,16 +83,16 @@ function AdminComplaintsContent() {
       >
         <div>
           <div className="small text-uppercase fw-bold mb-1" style={{ color: '#F9C36A' }}>
-            <FontAwesomeIcon icon={faClipboardList} className="me-1" />
-            Hierarchical Grievance Registry
+            <FontAwesomeIcon icon={faClipboardList} className="me-1" aria-hidden="true" />
+            All Road Reports
           </div>
-          <h1 className="h3 fw-bold mb-1">Complaints &amp; Escalations Registry</h1>
+          <h1 className="h3 fw-bold mb-1">Road Complaints &amp; Overdue Reports</h1>
           <p className="small mb-0 text-light">
             {activeTier === 'escalated'
-              ? 'Showing complaints escalated to Command Center due to Local Authority SLA non-performance.'
+              ? 'Reports sent to you because the local team missed their repair deadline.'
               : activeTier === 'local'
-                ? 'Showing active complaints managed by Local Authorities within SLA.'
-                : 'Cross-authority view of all registered civic grievances.'}
+                ? 'Open reports that local teams are fixing on time.'
+                : 'Every road report across all local teams.'}
           </p>
         </div>
         <button
@@ -99,36 +100,36 @@ function AdminComplaintsContent() {
           onClick={() => void refetch()}
           className="btn btn-sm btn-outline-light fw-semibold"
         >
-          <FontAwesomeIcon icon={faRotate} spin={isLoading} className="me-1" />
-          Refresh
+          <FontAwesomeIcon icon={faRotate} spin={isLoading} className="me-1" aria-hidden="true" />
+          Refresh Reports
         </button>
       </div>
 
       {/* Tier Switcher Tabs */}
-      <div className="btn-group w-100 mb-3 flex-wrap" role="group">
+      <div className="d-flex flex-wrap gap-2 p-1 rounded-3 border bg-light mb-3" role="group">
         <button
           type="button"
           onClick={() => handleTierChange('escalated')}
-          className={`btn btn-sm fw-semibold ${activeTier === 'escalated' ? 'btn-danger' : 'btn-outline-dark'}`}
+          className={`btn btn-sm flex-fill border-0 fw-semibold ${activeTier === 'escalated' ? 'btn-danger' : 'text-dark'}`}
         >
-          <FontAwesomeIcon icon={faFire} className="me-1" />
-          Escalated to Command Center {activeTier === 'escalated' ? `(${filtered.length})` : ''}
+          <FontAwesomeIcon icon={faFire} className="me-1" aria-hidden="true" />
+          Overdue — Needs Your Action {activeTier === 'escalated' ? `(${filtered.length})` : ''}
         </button>
         <button
           type="button"
           onClick={() => handleTierChange('local')}
-          className={`btn btn-sm fw-semibold ${activeTier === 'local' ? 'fmr-btn-olive' : 'btn-outline-dark'}`}
+          className={`btn btn-sm flex-fill border-0 fw-semibold ${activeTier === 'local' ? 'fmr-btn-olive' : 'text-dark'}`}
         >
-          <FontAwesomeIcon icon={faShieldHalved} className="me-1" />
-          Local Authority Queue (Within SLA) {activeTier === 'local' ? `(${filtered.length})` : ''}
+          <FontAwesomeIcon icon={faShieldHalved} className="me-1" aria-hidden="true" />
+          With Local Teams (On Time) {activeTier === 'local' ? `(${filtered.length})` : ''}
         </button>
         <button
           type="button"
           onClick={() => handleTierChange('all')}
-          className={`btn btn-sm fw-semibold ${activeTier === 'all' ? 'fmr-btn-gold' : 'btn-outline-dark'}`}
+          className={`btn btn-sm flex-fill border-0 fw-semibold ${activeTier === 'all' ? 'fmr-btn-gold' : 'text-dark'}`}
         >
-          <FontAwesomeIcon icon={faGlobe} className="me-1" />
-          All National Grievances {activeTier === 'all' ? `(${filtered.length})` : ''}
+          <FontAwesomeIcon icon={faGlobe} className="me-1" aria-hidden="true" />
+          All Road Reports {activeTier === 'all' ? `(${filtered.length})` : ''}
         </button>
       </div>
 
@@ -137,43 +138,48 @@ function AdminComplaintsContent() {
         <div className="col-md-6">
           <div className="input-group input-group-sm">
             <span className="input-group-text">
-              <FontAwesomeIcon icon={faSearch} />
+              <FontAwesomeIcon icon={faSearch} aria-hidden="true" />
             </span>
             <input
               type="text"
+              aria-label="Search by report ID, street, or problem type"
               className="form-control"
-              placeholder="Search code, location, or category..."
+              placeholder="Search by report ID, street, or problem type..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
           </div>
         </div>
         <div className="col-6 col-md-3">
-          <select
-            className="form-select form-select-sm"
+          <CustomSelect
+            size="sm"
+            ariaLabel="Filter by status"
             value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-          >
-            <option value="ALL">All Statuses</option>
-            <option value="SUBMITTED">SUBMITTED</option>
-            <option value="IN_PROGRESS">IN_PROGRESS</option>
-            <option value="RESOLVED">RESOLVED</option>
-            <option value="VERIFIED">VERIFIED</option>
-            <option value="REJECTED">REJECTED</option>
-          </select>
+            onChange={setStatusFilter}
+            options={[
+              { value: 'ALL', label: 'All statuses' },
+              { value: 'SUBMITTED', label: 'Submitted' },
+              { value: 'IN_PROGRESS', label: 'In progress' },
+              { value: 'RESOLVED', label: 'Fixed' },
+              { value: 'VERIFIED', label: 'Verified' },
+              { value: 'REJECTED', label: 'Rejected' }
+            ]}
+          />
         </div>
         <div className="col-6 col-md-3">
-          <select
-            className="form-select form-select-sm"
+          <CustomSelect
+            size="sm"
+            ariaLabel="Filter by urgency"
             value={severityFilter}
-            onChange={(e) => setSeverityFilter(e.target.value)}
-          >
-            <option value="ALL">All Severities</option>
-            <option value="CRITICAL">CRITICAL</option>
-            <option value="HIGH">HIGH</option>
-            <option value="MEDIUM">MEDIUM</option>
-            <option value="LOW">LOW</option>
-          </select>
+            onChange={setSeverityFilter}
+            options={[
+              { value: 'ALL', label: 'All urgency levels' },
+              { value: 'CRITICAL', label: 'Critical' },
+              { value: 'HIGH', label: 'High' },
+              { value: 'MEDIUM', label: 'Medium' },
+              { value: 'LOW', label: 'Low' }
+            ]}
+          />
         </div>
       </div>
 
@@ -183,27 +189,27 @@ function AdminComplaintsContent() {
           <table className="table table-hover align-middle mb-0 small">
             <thead className="fmr-table-head">
               <tr>
-                <th>Code</th>
-                <th>Category &amp; Severity</th>
-                <th>Priority</th>
-                <th>Status</th>
-                <th>Custody / Authority</th>
-                <th>SLA Deadline</th>
-                <th>Address</th>
-                <th>Action</th>
+                <th scope="col">Report ID</th>
+                <th scope="col">Problem &amp; Urgency</th>
+                <th scope="col">Priority Score</th>
+                <th scope="col">Status</th>
+                <th scope="col">Assigned Team</th>
+                <th scope="col">Fix-By Date</th>
+                <th scope="col">Location</th>
+                <th scope="col">Details</th>
               </tr>
             </thead>
             <tbody>
               {isLoading ? (
                 <tr>
                   <td colSpan={8} className="text-secondary text-center py-4">
-                    Loading grievance registry...
+                    Loading road reports...
                   </td>
                 </tr>
               ) : filtered.length === 0 ? (
                 <tr>
                   <td colSpan={8} className="text-secondary text-center py-4">
-                    No matching complaints found.
+                    No reports match your filters. Try clearing your search.
                   </td>
                 </tr>
               ) : (
@@ -237,17 +243,17 @@ function AdminComplaintsContent() {
                       <td>
                         {c.escalationLevel > 0 ? (
                           <span className="badge bg-danger">
-                            Command Center (L{c.escalationLevel})
+                            Senior Review (Level {c.escalationLevel})
                           </span>
                         ) : (
                           <span className="badge fmr-badge-steel">
-                            {c.authority?.code ?? 'PWD'} Field Control
+                            {c.authority?.code ?? 'PWD'} Local Team
                           </span>
                         )}
                       </td>
                       <td>
                         <div>{new Date(c.slaDeadline).toLocaleDateString('en-IN')}</div>
-                        {isOverdue && <span className="badge bg-danger">BREACH</span>}
+                        {isOverdue && <span className="badge bg-danger">Overdue</span>}
                       </td>
                       <td className="text-truncate" style={{ maxWidth: '180px' }}>
                         {c.address}
@@ -257,7 +263,7 @@ function AdminComplaintsContent() {
                           href={`/track/${c.complaintCode}`}
                           className="btn btn-sm btn-outline-dark"
                         >
-                          Dossier
+                          View Report
                         </Link>
                       </td>
                     </tr>
@@ -275,7 +281,7 @@ function AdminComplaintsContent() {
 export default function AdminComplaintsPage() {
   return (
     <AdminShell>
-      <Suspense fallback={<div className="container py-4 small">Loading registry...</div>}>
+      <Suspense fallback={<div className="container py-4 small">Loading reports...</div>}>
         <AdminComplaintsContent />
       </Suspense>
     </AdminShell>

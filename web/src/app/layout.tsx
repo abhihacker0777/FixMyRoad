@@ -28,6 +28,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <link rel="preconnect" href="https://maps.gstatic.com" crossOrigin="anonymous" />
       </head>
       <body className="d-flex flex-column min-vh-100">
+        <a href="#main-content" className="fmr-skip-link">
+          Skip to main content
+        </a>
         <Providers>
           {children}
           <ServiceWorkerRegister />

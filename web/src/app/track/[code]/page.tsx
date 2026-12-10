@@ -83,11 +83,13 @@ export default function TrackDetailPage() {
   const load = (targetCode: string) => {
     fetch(`/api/track/${encodeURIComponent(targetCode)}`)
       .then(async (res) => {
-        if (!res.ok) throw new Error('Complaint not found in national registry');
+        if (!res.ok) throw new Error('We could not find a report with that ID.');
         return (await res.json()) as { complaint?: TrackedComplaint };
       })
       .then((d) => setComplaint(d.complaint ?? null))
-      .catch((err) => setError(err instanceof Error ? err.message : 'Not found'))
+      .catch((err) =>
+        setError(err instanceof Error ? err.message : 'We could not find that report.')
+      )
       .finally(() => setLoading(false));
   };
 
@@ -103,13 +105,15 @@ export default function TrackDetailPage() {
       const res = await fetch(`/api/complaints/${complaint.id}/feedback`, {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ rating, feedback, verified })
+        body: JSON.stringify({ rating, comment: feedback, verified })
       });
-      if (!res.ok) throw new Error('Failed to submit feedback');
+      if (!res.ok) throw new Error('We could not save your feedback. Please try again.');
       setVerifySuccess(true);
       load(code);
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Failed to submit feedback');
+      alert(
+        err instanceof Error ? err.message : 'We could not save your feedback. Please try again.'
+      );
     } finally {
       setVerifying(false);
     }
@@ -119,18 +123,23 @@ export default function TrackDetailPage() {
     <CitizenShell>
       <div className="container py-4" style={{ maxWidth: '960px' }}>
         {loading ? (
-          <LoadingGovt message="Fetching Official Grievance & SLA Records..." />
+          <LoadingGovt message="Loading your report and repair deadline..." />
         ) : error || !complaint ? (
           <div className="card fmr-card shadow-sm p-5 text-center">
-            <FontAwesomeIcon icon={faCircleXmark} className="fs-1 text-danger mb-3" />
-            <h2 className="h4 fw-bold mb-2">Complaint Record Not Found</h2>
+            <FontAwesomeIcon
+              icon={faCircleXmark}
+              className="fs-1 text-danger mb-3"
+              aria-hidden="true"
+            />
+            <h1 className="h4 fw-bold mb-2">We Could Not Find That Report</h1>
             <p className="small text-secondary mb-3">
-              No record matched reference number <strong className="font-monospace">{code}</strong>.
+              We found no road report with ID <strong className="font-monospace">{code}</strong>.
+              Please check the ID and try again.
             </p>
             <div>
               <Link href="/track" className="btn btn-sm fmr-btn-olive">
-                <FontAwesomeIcon icon={faArrowLeft} className="me-1" />
-                Search Another ID
+                <FontAwesomeIcon icon={faArrowLeft} className="me-1" aria-hidden="true" />
+                Try Another Report ID
               </Link>
             </div>
           </div>
@@ -138,8 +147,8 @@ export default function TrackDetailPage() {
           <div className="d-flex flex-column gap-4">
             <div>
               <Link href="/track" className="btn btn-sm btn-outline-dark fw-semibold">
-                <FontAwesomeIcon icon={faArrowLeft} className="me-1" />
-                Back to Tracking Search
+                <FontAwesomeIcon icon={faArrowLeft} className="me-1" aria-hidden="true" />
+                Back to Your Reports
               </Link>
             </div>
 
@@ -147,17 +156,23 @@ export default function TrackDetailPage() {
             <div className="card fmr-card shadow-sm">
               <div className="card-header fmr-card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
                 <div>
-                  <span className="font-monospace fw-bold fs-5">{complaint.complaintCode}</span>
+                  <h1 className="font-monospace fw-bold fs-5 d-inline mb-0">
+                    {complaint.complaintCode}
+                  </h1>
                   <span className="badge fmr-badge-amber ms-2">{complaint.severity}</span>
                   {complaint.escalationLevel > 0 && (
                     <span className="badge bg-danger ms-2">
-                      Escalated L{complaint.escalationLevel}
+                      Sent to Senior Officer (Level {complaint.escalationLevel})
                     </span>
                   )}
                 </div>
                 <div className="d-flex align-items-center gap-2">
                   <StatusBadge status={complaint.status} />
-                  <SlaCountdown deadline={complaint.slaDeadline} status={complaint.status} />
+                  <SlaCountdown
+                    deadline={complaint.slaDeadline}
+                    status={complaint.status}
+                    compact
+                  />
                 </div>
               </div>
 
@@ -166,19 +181,23 @@ export default function TrackDetailPage() {
                   <div className="col-md-6">
                     <div className="p-3 rounded border bg-light h-100">
                       <div className="fw-bold text-uppercase text-secondary mb-1">
-                        <FontAwesomeIcon icon={faBuildingColumns} className="me-1" />
-                        Assigned Authority
+                        <FontAwesomeIcon
+                          icon={faBuildingColumns}
+                          className="me-1"
+                          aria-hidden="true"
+                        />
+                        Road Team in Charge
                       </div>
                       <div className="fw-bold">
-                        {complaint.authority?.name ?? 'Municipal / PWD'}
+                        {complaint.authority?.name ?? 'Local City or Road Department'}
                       </div>
                       <div className="text-secondary mt-1">
-                        <FontAwesomeIcon icon={faUser} className="me-1" />
-                        Officer: {complaint.assignedOfficerName ?? 'Ward Engineer'}
+                        <FontAwesomeIcon icon={faUser} className="me-1" aria-hidden="true" />
+                        Officer: {complaint.assignedOfficerName ?? 'Local Road Engineer'}
                       </div>
                       {complaint.assignedOfficerPhone && (
                         <div className="text-secondary">
-                          <FontAwesomeIcon icon={faPhone} className="me-1" />
+                          <FontAwesomeIcon icon={faPhone} className="me-1" aria-hidden="true" />
                           Helpline: {complaint.assignedOfficerPhone}
                         </div>
                       )}
@@ -188,16 +207,16 @@ export default function TrackDetailPage() {
                   <div className="col-md-6">
                     <div className="p-3 rounded border bg-light h-100">
                       <div className="fw-bold text-uppercase text-secondary mb-1">
-                        <FontAwesomeIcon icon={faLocationDot} className="me-1" />
-                        Hazard Classification &amp; Location
+                        <FontAwesomeIcon icon={faLocationDot} className="me-1" aria-hidden="true" />
+                        Problem Type &amp; Location
                       </div>
                       <div className="fw-bold">
                         {complaint.category} · {complaint.roadCategory}
                       </div>
                       <div className="text-secondary mt-1">{complaint.address}</div>
                       <div className="text-secondary mt-1">
-                        <FontAwesomeIcon icon={faCalendar} className="me-1" />
-                        Filed: {new Date(complaint.createdAt).toLocaleString('en-IN')}
+                        <FontAwesomeIcon icon={faCalendar} className="me-1" aria-hidden="true" />
+                        Reported on: {new Date(complaint.createdAt).toLocaleString('en-IN')}
                       </div>
                     </div>
                   </div>
@@ -205,36 +224,36 @@ export default function TrackDetailPage() {
 
                 {complaint.description && (
                   <div className="p-3 rounded border bg-light small">
-                    <strong>Citizen Description:</strong> {complaint.description}
+                    <strong>Report Details:</strong> {complaint.description}
                   </div>
                 )}
 
                 {/* Photographic Evidence (Before & After) */}
                 <div className="row g-3">
                   <div className="col-md-6">
-                    <div className="small fw-bold mb-1">Reported Evidence (Before)</div>
+                    <div className="small fw-bold mb-1">Photo Before Repair</div>
                     <img
                       src={complaint.blurredPhotoUrl || complaint.photoUrl}
-                      alt="Reported road hazard"
-                      className="img-fluid rounded border w-100"
-                      style={{ maxHeight: '240px', objectFit: 'cover' }}
+                      alt="Photo of the road problem before repair"
+                      className="rounded border w-100"
+                      style={{ height: '240px', objectFit: 'cover' }}
                     />
                   </div>
                   <div className="col-md-6">
-                    <div className="small fw-bold mb-1">Resolution Proof (After)</div>
+                    <div className="small fw-bold mb-1">Photo After Repair</div>
                     {complaint.resolutionPhotoUrl ? (
                       <img
                         src={complaint.resolutionPhotoUrl}
-                        alt="Resolved road repair"
-                        className="img-fluid rounded border w-100"
-                        style={{ maxHeight: '240px', objectFit: 'cover' }}
+                        alt="Photo of the fixed road"
+                        className="rounded border w-100"
+                        style={{ height: '240px', objectFit: 'cover' }}
                       />
                     ) : (
                       <div
-                        className="rounded border bg-light d-flex align-items-center justify-content-center text-secondary small"
+                        className="rounded border bg-light d-flex align-items-center justify-content-center text-secondary small text-center px-3"
                         style={{ height: '240px' }}
                       >
-                        Pending field repair completion photo
+                        Waiting for the road crew to upload a photo of the finished repair.
                       </div>
                     )}
                   </div>
@@ -253,8 +272,12 @@ export default function TrackDetailPage() {
             {complaint.escalations && complaint.escalations.length > 0 && (
               <div className="card border-danger shadow-sm">
                 <div className="card-header bg-danger text-white small fw-bold">
-                  <FontAwesomeIcon icon={faTriangleExclamation} className="me-2" />
-                  SLA Escalation History ({complaint.escalations.length})
+                  <FontAwesomeIcon
+                    icon={faTriangleExclamation}
+                    className="me-2"
+                    aria-hidden="true"
+                  />
+                  Missed Deadline Alerts ({complaint.escalations.length})
                 </div>
                 <ul className="list-group list-group-flush small">
                   {complaint.escalations.map((esc) => (
@@ -275,9 +298,7 @@ export default function TrackDetailPage() {
             {/* Official Audit Timeline */}
             {complaint.auditLogs && complaint.auditLogs.length > 0 && (
               <div className="card fmr-card shadow-sm">
-                <div className="card-header fmr-card-header small fw-bold">
-                  Official Audit &amp; Action Timeline
-                </div>
+                <div className="card-header fmr-card-header small fw-bold">Update History</div>
                 <div className="card-body">
                   <Timeline logs={complaint.auditLogs} />
                 </div>
@@ -292,27 +313,32 @@ export default function TrackDetailPage() {
                     icon={faShieldHalved}
                     className="me-2"
                     style={{ color: '#F9C36A' }}
+                    aria-hidden="true"
                   />
-                  Citizen Repair Verification &amp; Rating
+                  Check &amp; Rate the Repair
                 </div>
                 <div className="card-body d-flex flex-column gap-3">
                   <div className="d-flex align-items-center gap-2">
-                    <span className="small fw-semibold">Rate repair quality:</span>
+                    <span className="small fw-semibold">How good is the repair?</span>
                     {[1, 2, 3, 4, 5].map((star) => (
                       <button
                         key={star}
                         type="button"
-                        className="btn btn-sm p-1 border-0"
+                        aria-label={`Rate ${star} out of 5 stars`}
+                        aria-pressed={star <= rating}
+                        className="btn btn-sm px-2 border-0"
                         onClick={() => setRating(star)}
                       >
                         <FontAwesomeIcon
                           icon={faStar}
-                          style={{ color: star <= rating ? '#F09B54' : '#d1d5db' }}
+                          style={{ color: star <= rating ? 'var(--fmr-amber-text)' : '#7a766f' }}
+                          aria-hidden="true"
                         />
                       </button>
                     ))}
                   </div>
                   <textarea
+                    aria-label="Share your feedback on the repair"
                     className="form-control form-control-sm"
                     rows={2}
                     placeholder="Share your feedback on the repair..."
@@ -326,8 +352,8 @@ export default function TrackDetailPage() {
                       onClick={() => void handleCitizenFeedback(true)}
                       className="btn btn-sm fmr-btn-olive fw-semibold"
                     >
-                      <FontAwesomeIcon icon={faCheckCircle} className="me-1" />
-                      Confirm Repair Completed
+                      <FontAwesomeIcon icon={faCheckCircle} className="me-1" aria-hidden="true" />
+                      Yes, It Is Fixed
                     </button>
                     <button
                       type="button"
@@ -335,7 +361,7 @@ export default function TrackDetailPage() {
                       onClick={() => void handleCitizenFeedback(false)}
                       className="btn btn-sm btn-outline-danger fw-semibold"
                     >
-                      Not Fixed — Re-open
+                      No, Not Fixed — Reopen Report
                     </button>
                   </div>
                 </div>
