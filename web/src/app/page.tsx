@@ -81,13 +81,13 @@ export default function HomePage() {
             </div>
             <div className="col-lg-5 text-center">
               <img
-                src="/emblem.svg"
-                alt="FixMyRoad Civic Emblem"
-                width={220}
-                height={220}
+                src="/nhailogo.png"
+                alt="National Highways Authority of India"
+                width={420}
+                height={280}
                 fetchPriority="high"
-                className="img-fluid p-4 rounded-3 border"
-                style={{ backgroundColor: '#ffffff', borderColor: '#D99B4E' }}
+                className="img-fluid rounded-3 shadow-sm border"
+                style={{ borderColor: '#D99B4E', objectFit: 'cover' }}
               />
             </div>
           </div>

@@ -206,7 +206,10 @@ export default function AdminPage() {
             ['/admin/audit', 'National Audit Trail', 'Tamper-evident legal ledger']
           ].map(([href, title, sub]) => (
             <div key={String(href)} className="col-md-4">
-              <Link href={String(href)} className="card fmr-card shadow-sm text-decoration-none h-100">
+              <Link
+                href={String(href)}
+                className="card fmr-card shadow-sm text-decoration-none h-100"
+              >
                 <div className="card-body d-flex justify-content-between align-items-center">
                   <div>
                     <div className="fw-bold small" style={{ color: '#2B313B' }}>

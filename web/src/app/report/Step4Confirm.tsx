@@ -51,7 +51,7 @@ export const Step4Confirm: React.FC<Step4ConfirmProps> = ({ onSuccess, onBack })
           description: draft.description,
           latitude: draft.latitude ?? 28.6139,
           longitude: draft.longitude ?? 77.209,
-          photoUrl: draft.photoUrl || '/emblem.svg',
+          photoUrl: draft.photoUrl || '/logo.png',
           turnstileToken
         })
       });

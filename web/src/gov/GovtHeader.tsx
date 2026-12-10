@@ -8,7 +8,6 @@ import { useTranslation } from 'react-i18next';
 import { useOnline } from '../hooks/useOnline';
 import { FontSizeAdjuster } from './FontSizeAdjuster';
 import { LanguageToggle } from './LanguageToggle';
-import { TricolorBar } from './TricolorBar';
 
 export const GovtHeader: React.FC = () => {
   const { t, i18n } = useTranslation();
@@ -16,8 +15,6 @@ export const GovtHeader: React.FC = () => {
 
   return (
     <header className="bg-white border-bottom sticky-top shadow-sm">
-      <TricolorBar />
-
       <div className="fmr-utility-bar py-1 px-3 small">
         <div className="container d-flex flex-wrap justify-content-between align-items-center gap-2">
           <div className="d-flex align-items-center gap-2">
@@ -44,7 +41,7 @@ export const GovtHeader: React.FC = () => {
       <div className="container py-3 d-flex flex-wrap align-items-center justify-content-between gap-3">
         <Link href="/" className="d-flex align-items-center gap-3 text-decoration-none">
           <img
-            src="/emblem.svg"
+            src="/logo.png"
             alt="National Emblem of India"
             width={48}
             height={48}

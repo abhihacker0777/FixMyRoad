@@ -39,7 +39,7 @@ const nextConfig: NextConfig = {
         headers: [{ key: 'Cache-Control', value: 'no-cache, no-store, must-revalidate' }]
       },
       {
-        source: '/(icons/.*|emblem\\.svg)',
+        source: '/(icons/.*|logo\\.png|nhailogo\\.png)',
         headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }]
       }
     ];

@@ -35,7 +35,7 @@ export const complaintCreateSchema = z.object({
   description: z.string().trim().max(1500).optional().default(''),
   latitude: z.number().min(-90).max(90),
   longitude: z.number().min(-180).max(180),
-  photoUrl: z.string().min(1).max(500).default('/emblem.svg'),
+  photoUrl: z.string().min(1).max(500).default('/logo.png'),
   turnstileToken: z.string().max(2048).optional()
 });
 

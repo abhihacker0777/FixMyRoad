@@ -2,19 +2,16 @@
 
 import Link from 'next/link';
 import React from 'react';
-import { TricolorBar } from './TricolorBar';
 
 export const GovtFooter: React.FC = () => {
   return (
     <footer className="fmr-footer mt-auto small">
-      <TricolorBar />
-
       <div className="container py-4">
         <div className="row g-4">
           <div className="col-md-4">
             <div className="d-flex align-items-center gap-2 mb-2">
               <img
-                src="/emblem.svg"
+                src="/logo.png"
                 alt="Emblem"
                 width={32}
                 height={32}
