@@ -1,47 +1,46 @@
-import { feedbackSchema } from '@/lib/complaints';
-import { createSupabaseServerClient } from '@/lib/supabase/server';
-import { jsonWithRequestId, requestId } from '@/lib/request-context';
+import { NextResponse } from 'next/server';
+import { prisma } from '@/lib/prisma';
+import { getSessionUser } from '@/lib/session';
+import { feedbackSchema } from '@/lib/validations/complaint';
 
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
-  const reqId = requestId(request);
-  const { id } = await params;
+  const user = await getSessionUser();
+  if (!user) {
+    return NextResponse.json({ error: 'Authentication required' }, { status: 401 });
+  }
+
   const parsed = feedbackSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) {
-    return jsonWithRequestId({ error: 'Invalid feedback payload' }, reqId, { status: 400 });
+    return NextResponse.json({ error: 'Invalid feedback payload' }, { status: 400 });
   }
 
-  const supabase = await createSupabaseServerClient();
-  if (!supabase) {
-    return jsonWithRequestId({ error: 'Supabase is not configured' }, reqId, { status: 503 });
-  }
-  const {
-    data: { user }
-  } = await supabase.auth.getUser();
-  if (!user) {
-    return jsonWithRequestId({ error: 'Authentication required' }, reqId, { status: 401 });
-  }
-
-  const { data: complaint } = await supabase
-    .from('complaints')
-    .select('id, status')
-    .eq('id', id)
-    .eq('user_id', user.id)
-    .is('deleted_at', null)
-    .maybeSingle();
-
+  const { id } = await params;
+  const complaint = await prisma.complaint.findFirst({
+    where: { id, userId: user.id, deletedAt: null }
+  });
   if (!complaint) {
-    return jsonWithRequestId({ error: 'Complaint not found' }, reqId, { status: 404 });
+    return NextResponse.json({ error: 'Complaint not found' }, { status: 404 });
   }
 
-  const { error } = await supabase.from('complaint_feedback').insert({
-    complaint_id: id,
-    user_id: user.id,
-    rating: parsed.data.rating,
-    comment: parsed.data.comment ?? null
+  const updated = await prisma.complaint.update({
+    where: { id },
+    data: {
+      citizenRating: parsed.data.rating,
+      citizenFeedback: parsed.data.comment ?? null,
+      citizenVerified: parsed.data.rating >= 3,
+      status: parsed.data.rating >= 3 ? 'VERIFIED' : complaint.status
+    }
   });
 
-  if (error) {
-    return jsonWithRequestId({ error: 'Could not save feedback' }, reqId, { status: 500 });
-  }
-  return jsonWithRequestId({ ok: true }, reqId, { status: 201 });
+  await prisma.auditLog.create({
+    data: {
+      complaintId: id,
+      action: 'VERIFIED',
+      actorType: 'CITIZEN',
+      actorId: user.id,
+      details: JSON.stringify({ rating: parsed.data.rating })
+    }
+  });
+
+  return NextResponse.json({ complaint: updated });
 }

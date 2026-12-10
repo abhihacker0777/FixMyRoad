@@ -1,51 +1,38 @@
-import { analyzeWithGemini } from '@/lib/gemini';
-import { verifyImageMagicBytes } from '@/lib/image';
-import { scanFileForMalware } from '@/lib/malware';
-import { allowRequest } from '@/lib/rate-limit';
-import { jsonWithRequestId, logEvent, requestId } from '@/lib/request-context';
-
-const ALLOWED_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
+import { NextResponse } from 'next/server';
+import { analyzeRoadImage } from '@/lib/gemini';
+import { getRequestId, logger } from '@/lib/logger';
+import { allowRequest } from '@/lib/rateLimit';
+import { getSessionUser } from '@/lib/session';
 
 export async function POST(request: Request) {
-  const reqId = requestId(request);
-  const origin = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'local';
-  if (!(await allowRequest(`ai:${origin}`, 10))) {
-    return jsonWithRequestId({ error: 'Too many requests' }, reqId, { status: 429 });
+  const reqId = getRequestId(request);
+  const user = await getSessionUser();
+  if (!user) {
+    return NextResponse.json({ error: 'Authentication required' }, { status: 401 });
+  }
+
+  const ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'local';
+  if (!(await allowRequest(`ai:${ip}`, 10, 60))) {
+    return NextResponse.json({ error: 'Too many AI requests' }, { status: 429 });
   }
 
   const formData = await request.formData().catch(() => null);
   const file = formData?.get('image');
-  if (!(file instanceof File) || !ALLOWED_TYPES.has(file.type) || file.size > 10 * 1024 * 1024) {
-    return jsonWithRequestId(
-      { error: 'Provide a valid JPG, PNG, or WebP image under 10 MB.' },
-      reqId,
-      {
-        status: 400
-      }
-    );
-  }
-
-  const bytes = new Uint8Array(await file.arrayBuffer());
-  if (!verifyImageMagicBytes(bytes, file.type as 'image/jpeg' | 'image/png' | 'image/webp')) {
-    return jsonWithRequestId({ error: 'Image failed file-signature validation.' }, reqId, {
-      status: 400
-    });
-  }
-  const scan = await scanFileForMalware(bytes);
-  if (!scan.clean) {
-    return jsonWithRequestId({ error: scan.reason ?? 'Malware detected' }, reqId, { status: 400 });
+  if (!(file instanceof File) || file.size === 0 || file.size > 10 * 1024 * 1024) {
+    return NextResponse.json({ error: 'Provide an image under 10 MB.' }, { status: 400 });
   }
 
   try {
-    const analysis = await analyzeWithGemini(file);
-    return jsonWithRequestId({ analysis }, reqId);
-  } catch (error) {
-    logEvent('ai.analyze.error', {
-      reqId,
-      error: error instanceof Error ? error.message : 'unknown'
-    });
-    return jsonWithRequestId({ error: 'AI analysis is temporarily unavailable.' }, reqId, {
-      status: 502
-    });
+    const analysis = await analyzeRoadImage(file);
+    return NextResponse.json({ analysis }, { headers: { 'x-request-id': reqId } });
+  } catch (err) {
+    logger.warn(
+      { reqId, err: err instanceof Error ? err.message : 'unknown' },
+      'AI analysis failed'
+    );
+    return NextResponse.json(
+      { error: 'Road analysis is temporarily unavailable.' },
+      { status: 502 }
+    );
   }
 }

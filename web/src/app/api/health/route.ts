@@ -1,24 +1,33 @@
 import { NextResponse } from 'next/server';
-import { env } from '@/lib/env';
-import { getRedisClient } from '@/lib/rate-limit';
+import { prisma } from '@/lib/prisma';
+import { getRedis } from '@/lib/redis';
 
 export async function GET() {
-  let redisOk = false;
-  const redis = getRedisClient();
-  if (redis) {
-    try {
-      if (redis.status === 'wait') await redis.connect();
-      redisOk = (await redis.ping()) === 'PONG';
-    } catch {
-      redisOk = false;
-    }
+  let postgres = 'down';
+  let redis = 'down';
+
+  try {
+    await prisma.$queryRaw`SELECT 1`;
+    postgres = 'ok';
+  } catch {
+    postgres = 'down';
   }
+
+  try {
+    const client = getRedis();
+    if (client) {
+      if (client.status === 'wait') await client.connect();
+      const pong = await client.ping();
+      if (pong === 'PONG') redis = 'ok';
+    }
+  } catch {
+    redis = 'down';
+  }
+
   return NextResponse.json({
-    status: 'ok',
-    service: 'fixmyroad-web',
-    supabaseConfigured: Boolean(env.NEXT_PUBLIC_SUPABASE_URL),
-    redisConfigured: Boolean(env.REDIS_URL),
-    redisOk,
-    geminiConfigured: Boolean(env.GEMINI_API_KEY)
+    status: postgres === 'ok' ? 'ok' : 'degraded',
+    postgres,
+    redis,
+    timestamp: new Date().toISOString()
   });
 }

@@ -1,29 +1,25 @@
-import { requireStaffUser } from '@/lib/supabase/authorization';
-import { jsonWithRequestId, requestId } from '@/lib/request-context';
+import { NextResponse } from 'next/server';
+import { prisma } from '@/lib/prisma';
+import { getSessionUser } from '@/lib/session';
 
-export async function GET(request: Request) {
-  const reqId = requestId(request);
-  const { supabase, error } = await requireStaffUser();
-  if (error || !supabase) {
-    return jsonWithRequestId({ error: error ?? 'Unauthorized', escalations: [] }, reqId, {
-      status:
-        error === 'Supabase is not configured'
-          ? 503
-          : error === 'Authentication required'
-            ? 401
-            : 403
-    });
+export async function GET() {
+  const user = await getSessionUser();
+  if (!user || !['OFFICER', 'ADMIN', 'SUPER_ADMIN'].includes(user.role)) {
+    return NextResponse.json({ error: 'Staff authorization required' }, { status: 403 });
   }
 
-  const { data } = await supabase
-    .from('complaints')
-    .select('id, complaint_code, address, category, severity, status, sla_deadline, created_at')
-    .is('deleted_at', null)
-    .not('sla_deadline', 'is', null)
-    .lt('sla_deadline', new Date().toISOString())
-    .neq('status', 'RESOLVED')
-    .order('sla_deadline', { ascending: true })
-    .limit(100);
+  const escalations = await prisma.complaint.findMany({
+    where: {
+      deletedAt: null,
+      status: { notIn: ['RESOLVED', 'VERIFIED'] },
+      OR: [{ slaBreached: true }, { slaDeadline: { lt: new Date() } }]
+    },
+    orderBy: { slaDeadline: 'asc' },
+    take: 50,
+    include: {
+      authority: { select: { code: true, name: true } }
+    }
+  });
 
-  return jsonWithRequestId({ escalations: data ?? [] }, reqId);
+  return NextResponse.json({ escalations });
 }

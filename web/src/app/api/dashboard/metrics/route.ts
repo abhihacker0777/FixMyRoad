@@ -1,35 +1,25 @@
 import { NextResponse } from 'next/server';
-import { createSupabaseServerClient } from '@/lib/supabase/server';
-import { getCached, setCached } from '@/lib/cache';
-import { listDevComplaints } from '@/lib/complaints';
+import { prisma } from '@/lib/prisma';
 
 export async function GET() {
-  const cached = await getCached<Record<string, number>>('dashboard:metrics');
-  if (cached) return NextResponse.json(cached);
+  try {
+    const [total, resolved, critical] = await Promise.all([
+      prisma.complaint.count({ where: { deletedAt: null } }),
+      prisma.complaint.count({
+        where: { deletedAt: null, status: { in: ['RESOLVED', 'VERIFIED'] } }
+      }),
+      prisma.complaint.count({
+        where: {
+          deletedAt: null,
+          severity: 'CRITICAL',
+          status: { notIn: ['RESOLVED', 'VERIFIED'] }
+        }
+      })
+    ]);
 
-  const supabase = await createSupabaseServerClient();
-  if (!supabase) {
-    const items = listDevComplaints();
-    return NextResponse.json({
-      total: items.length,
-      resolved: items.filter((c) => c.status === 'RESOLVED').length,
-      escalated: items.filter((c) => c.status === 'ESCALATED').length,
-      critical: items.filter((c) => c.severity === 'CRITICAL').length
-    });
+    const slaCompliancePercent = total > 0 ? Math.round((resolved / total) * 100) : 100;
+    return NextResponse.json({ total, resolved, critical, slaCompliancePercent });
+  } catch {
+    return NextResponse.json({ total: 0, resolved: 0, critical: 0, slaCompliancePercent: 100 });
   }
-
-  const { data } = await supabase
-    .from('complaints')
-    .select('status, severity')
-    .is('deleted_at', null);
-
-  const rows = data ?? [];
-  const metrics = {
-    total: rows.length,
-    resolved: rows.filter((r) => r.status === 'RESOLVED').length,
-    escalated: rows.filter((r) => r.status === 'ESCALATED').length,
-    critical: rows.filter((r) => r.severity === 'CRITICAL').length
-  };
-  await setCached('dashboard:metrics', metrics, 30);
-  return NextResponse.json(metrics);
 }

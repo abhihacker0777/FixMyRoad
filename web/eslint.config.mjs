@@ -1,15 +1,12 @@
 import nextVitals from 'eslint-config-next/core-web-vitals';
 import nextTs from 'eslint-config-next/typescript';
 
-const config = [
+const eslintConfig = [
   ...nextVitals,
   ...nextTs,
   {
-    rules: {
-      '@next/next/no-img-element': 'off'
-    }
-  },
-  { ignores: ['.next/**', 'node_modules/**', 'public/**', 'next-env.d.ts', 'eslint.config.mjs'] }
+    ignores: ['.next/**', 'dist/**', 'node_modules/**', 'playwright-report/**', 'test-results/**']
+  }
 ];
 
-export default config;
+export default eslintConfig;

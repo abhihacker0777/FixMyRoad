@@ -1,12 +1,17 @@
 {
-  "name": "FixMyRoad",
+  "name": "FixMyRoad | सड़क प्रहरी",
   "short_name": "FixMyRoad",
-  "description": "Report road damage and track statutory SLA repairs.",
+  "description": "Civic Road Grievance & SLA Redressal Portal",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#f8f9fa",
-  "theme_color": "#ff9933",
+  "background_color": "#2B313B",
+  "theme_color": "#2B313B",
   "icons": [
+    {
+      "src": "/emblem.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
     {
       "src": "/icons/icon-192.png",
       "sizes": "192x192",
@@ -18,7 +23,6 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
-    },
-    { "src": "/emblem.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+    }
   ]
 }

@@ -1,102 +1,179 @@
 'use client';
 
+import {
+  faArrowRight,
+  faClock,
+  faFileLines,
+  faMagnifyingGlass,
+  faTriangleExclamation
+} from '@fortawesome/free-solid-svg-icons';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
-import { Suspense, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { StatusBadge } from '@/components/StatusBadge';
+import { CitizenShell } from '@/shells/CitizenShell';
+import { useAuthStore } from '@/stores/authStore';
 
-type TrackedComplaint = {
-  complaint_code?: string;
-  complaintCode?: string;
-  address: string;
+type ComplaintRow = {
+  id: string;
+  complaintCode: string;
   category: string;
   severity: string;
   status: string;
+  address: string;
+  slaDeadline: string;
+  createdAt: string;
 };
 
-function TrackContent() {
-  const searchParams = useSearchParams();
-  const [code, setCode] = useState(searchParams.get('code') ?? '');
+export default function TrackPage() {
+  const { t } = useTranslation();
+  const router = useRouter();
+  const { user, isAuthenticated } = useAuthStore();
+  const [code, setCode] = useState('');
+  const [searchError, setSearchError] = useState<string | null>(null);
 
   const listQuery = useQuery({
-    queryKey: ['track-list'],
+    queryKey: ['my-complaints'],
+    enabled: isAuthenticated,
     queryFn: async () => {
-      const res = await fetch('/api/track/list');
-      return (await res.json()) as { complaints: TrackedComplaint[] };
+      const res = await fetch('/api/complaints');
+      if (!res.ok) return { complaints: [] };
+      return (await res.json()) as { complaints: ComplaintRow[] };
     }
   });
 
-  const lookupQuery = useQuery({
-    queryKey: ['track-code', code],
-    enabled: code.trim().length >= 4,
-    queryFn: async () => {
-      const res = await fetch(`/api/track/${encodeURIComponent(code.trim())}`);
-      if (!res.ok) throw new Error('Complaint not found');
-      return (await res.json()) as { complaint: TrackedComplaint };
+  const handleLookup = (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleaned = code.trim().toUpperCase();
+    if (!cleaned) {
+      setSearchError('Please enter an official grievance tracking number.');
+      return;
     }
-  });
+    setSearchError(null);
+    router.push(`/track/${encodeURIComponent(cleaned)}`);
+  };
+
+  const complaints = listQuery.data?.complaints ?? [];
 
   return (
-    <main className="container py-5">
-      <nav aria-label="breadcrumb" className="mb-3 small">
-        <ol className="breadcrumb">
-          <li className="breadcrumb-item">
-            <Link href="/">Home</Link>
-          </li>
-          <li className="breadcrumb-item active" aria-current="page">
-            Track Grievance
-          </li>
-        </ol>
-      </nav>
-      <div className="d-flex justify-content-between align-items-center mb-4">
-        <h1 className="h2 fw-bold mb-0 gov-section-title">Track a complaint</h1>
-        <Link className="btn btn-outline-dark btn-sm" href="/">
-          Back home
-        </Link>
-      </div>
-      <div className="card border-0 shadow-sm mb-4">
-        <div className="card-body p-4">
-          <label className="form-label fw-semibold" htmlFor="trackingCode">
-            Tracking code
-          </label>
-          <input
-            id="trackingCode"
-            className="form-control"
-            placeholder="e.g. FMR-1A2B3C"
-            value={code}
-            onChange={(e) => setCode(e.target.value)}
-          />
-          {lookupQuery.data?.complaint && (
-            <div className="alert alert-light border mt-3 mb-0">
-              <strong>
-                {lookupQuery.data.complaint.complaint_code ??
-                  lookupQuery.data.complaint.complaintCode}
-              </strong>{' '}
-              — {lookupQuery.data.complaint.status} ({lookupQuery.data.complaint.category})
-            </div>
-          )}
+    <CitizenShell>
+      <div className="container py-4" style={{ maxWidth: '920px' }}>
+        <div className="mb-4">
+          <h1 className="h2 fw-bold mb-1" style={{ color: '#2B313B' }}>
+            Track Grievance Status &amp; SLA
+          </h1>
+          <p className="small text-secondary mb-0">
+            Enter your official complaint reference number to view assigned engineers, live SLA
+            countdowns, and escalation logs.
+          </p>
         </div>
-      </div>
-      <h2 className="h5 mb-3">Recent complaints</h2>
-      <div className="list-group">
-        {(listQuery.data?.complaints ?? []).map((item, idx) => (
-          <div key={item.complaint_code ?? item.complaintCode ?? idx} className="list-group-item">
-            <div className="d-flex justify-content-between">
-              <strong>{item.complaint_code ?? item.complaintCode}</strong>
-              <span className="badge text-bg-secondary">{item.status}</span>
-            </div>
-            <div className="small text-secondary">{item.address}</div>
-          </div>
-        ))}
-      </div>
-    </main>
-  );
-}
 
-export default function TrackPage() {
-  return (
-    <Suspense fallback={<div className="container py-5">Loading tracker…</div>}>
-      <TrackContent />
-    </Suspense>
+        {/* Direct Lookup Form */}
+        <form onSubmit={handleLookup} className="card fmr-card shadow-sm mb-4">
+          <div className="card-body">
+            <label
+              htmlFor="trackCodeInput"
+              className="form-label small fw-bold text-uppercase text-secondary"
+            >
+              Official Grievance Tracking Number
+            </label>
+            <div className="input-group">
+              <span className="input-group-text">
+                <FontAwesomeIcon icon={faMagnifyingGlass} />
+              </span>
+              <input
+                id="trackCodeInput"
+                type="text"
+                className="form-control font-monospace text-uppercase"
+                placeholder="Enter complaint ID (e.g. IN-NHAI-2026-9021)"
+                value={code}
+                onChange={(e) => setCode(e.target.value.toUpperCase())}
+              />
+              <button type="submit" className="btn fmr-btn-olive fw-semibold">
+                {t('track_btn') || 'Track Status'}
+              </button>
+            </div>
+            {searchError && <div className="text-danger small mt-2">{searchError}</div>}
+          </div>
+        </form>
+
+        {/* User's Filed Grievances */}
+        {!isAuthenticated ? (
+          <div className="card fmr-card shadow-sm p-4 text-center">
+            <p className="small text-secondary mb-3">
+              Sign in with your email OTP to instantly view all grievances filed by you.
+            </p>
+            <div>
+              <Link href="/auth/login?from=/track" className="btn btn-sm fmr-btn-gold fw-semibold">
+                Sign In to View My Grievances
+              </Link>
+            </div>
+          </div>
+        ) : (
+          <div className="card fmr-card shadow-sm">
+            <div className="card-header fmr-card-header d-flex justify-content-between align-items-center small fw-bold">
+              <span>
+                <FontAwesomeIcon icon={faFileLines} className="me-2" style={{ color: '#F9C36A' }} />
+                My Submitted Complaints ({complaints.length})
+              </span>
+              <span className="fw-normal text-light">
+                {user?.email || user?.username || 'Citizen Account'}
+              </span>
+            </div>
+            <div className="card-body">
+              {listQuery.isLoading ? (
+                <p className="text-secondary small mb-0">Loading your grievances...</p>
+              ) : complaints.length === 0 ? (
+                <div className="text-center py-4">
+                  <FontAwesomeIcon
+                    icon={faTriangleExclamation}
+                    className="fs-3 text-secondary mb-2"
+                  />
+                  <p className="small text-secondary mb-2">
+                    You haven&apos;t filed any grievances yet with this account.
+                  </p>
+                  <Link href="/report" className="btn btn-sm fmr-btn-olive fw-semibold">
+                    Report a road problem now
+                    <FontAwesomeIcon icon={faArrowRight} className="ms-1" />
+                  </Link>
+                </div>
+              ) : (
+                <div className="list-group list-group-flush">
+                  {complaints.map((c) => (
+                    <Link
+                      key={c.id}
+                      href={`/track/${c.complaintCode}`}
+                      className="list-group-item list-group-item-action px-0 py-3 d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2"
+                    >
+                      <div>
+                        <div className="d-flex align-items-center gap-2 mb-1">
+                          <strong className="font-monospace">{c.complaintCode}</strong>
+                          <StatusBadge status={c.status} />
+                          <span className="badge fmr-badge-amber">{c.severity}</span>
+                        </div>
+                        <div className="small fw-semibold">
+                          {c.category} · {c.address}
+                        </div>
+                        <div className="small text-secondary">
+                          <FontAwesomeIcon icon={faClock} className="me-1" />
+                          Filed: {new Date(c.createdAt).toLocaleDateString('en-IN')}
+                        </div>
+                      </div>
+                      <span className="btn btn-sm btn-outline-dark flex-shrink-0">
+                        View Dossier
+                        <FontAwesomeIcon icon={faArrowRight} className="ms-1" />
+                      </span>
+                    </Link>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+      </div>
+    </CitizenShell>
   );
 }

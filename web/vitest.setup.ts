@@ -1,34 +1,18 @@
 import '@testing-library/jest-dom/vitest';
-import { afterEach, vi } from 'vitest';
 import { cleanup } from '@testing-library/react';
+import { afterEach } from 'vitest';
 
-afterEach(() => {
-  cleanup();
-});
-
-if (typeof window !== 'undefined' && !window.IntersectionObserver) {
-  window.IntersectionObserver = class IntersectionObserver {
+if (typeof globalThis.IntersectionObserver === 'undefined') {
+  globalThis.IntersectionObserver = class IntersectionObserver {
     observe() {}
     unobserve() {}
     disconnect() {}
     takeRecords() {
       return [];
     }
-    root = null;
-    rootMargin = '';
-    thresholds = [];
-  } as unknown as typeof window.IntersectionObserver;
+  } as unknown as typeof globalThis.IntersectionObserver;
 }
 
-if (typeof window !== 'undefined' && !window.matchMedia) {
-  window.matchMedia = vi.fn().mockImplementation((query: string) => ({
-    matches: false,
-    media: query,
-    onchange: null,
-    addListener: vi.fn(),
-    removeListener: vi.fn(),
-    addEventListener: vi.fn(),
-    removeEventListener: vi.fn(),
-    dispatchEvent: vi.fn()
-  }));
-}
+afterEach(() => {
+  cleanup();
+});

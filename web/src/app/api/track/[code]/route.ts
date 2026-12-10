@@ -1,28 +1,30 @@
-import { getDevComplaint } from '@/lib/complaints';
-import { createSupabaseServerClient } from '@/lib/supabase/server';
-import { jsonWithRequestId, requestId } from '@/lib/request-context';
+import { NextResponse } from 'next/server';
+import { prisma } from '@/lib/prisma';
+import { getSessionUser } from '@/lib/session';
 
-export async function GET(request: Request, { params }: { params: Promise<{ code: string }> }) {
-  const reqId = requestId(request);
+export async function GET(_request: Request, { params }: { params: Promise<{ code: string }> }) {
+  const user = await getSessionUser();
+  if (!user) {
+    return NextResponse.json({ error: 'Authentication required' }, { status: 401 });
+  }
+
   const { code } = await params;
-  const supabase = await createSupabaseServerClient();
-  if (!supabase) {
-    const record = getDevComplaint(code);
-    if (!record) return jsonWithRequestId({ error: 'Complaint not found' }, reqId, { status: 404 });
-    return jsonWithRequestId({ complaint: record }, reqId);
+  const complaint = await prisma.complaint.findFirst({
+    where: {
+      complaintCode: code.toUpperCase(),
+      deletedAt: null
+    },
+    include: {
+      authority: { select: { code: true, name: true, nameHi: true } },
+      jurisdiction: { select: { state: true, district: true, name: true } },
+      escalations: { orderBy: { escalatedAt: 'desc' } },
+      auditLogs: { orderBy: { timestamp: 'desc' } }
+    }
+  });
+
+  if (!complaint) {
+    return NextResponse.json({ error: 'Complaint not found' }, { status: 404 });
   }
 
-  const { data, error } = await supabase
-    .from('complaints')
-    .select(
-      'id, complaint_code, address, category, severity, status, sla_deadline, created_at, updated_at'
-    )
-    .eq('complaint_code', code.toUpperCase())
-    .is('deleted_at', null)
-    .maybeSingle();
-
-  if (error || !data) {
-    return jsonWithRequestId({ error: 'Complaint not found' }, reqId, { status: 404 });
-  }
-  return jsonWithRequestId({ complaint: data }, reqId);
+  return NextResponse.json({ complaint });
 }
