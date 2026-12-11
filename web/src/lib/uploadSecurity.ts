@@ -28,7 +28,10 @@ export async function validateAndSanitizeImage(rawBuffer: Buffer): Promise<{
       new Blob([new Uint8Array(sanitized)], { type: 'image/jpeg' }),
       'upload.jpg'
     );
-    const res = await fetch(`${env.AI_SERVICE_URL}/blur-privacy`, {
+    const aiBaseUrl = env.AI_SERVICE_URL.endsWith('/')
+      ? env.AI_SERVICE_URL
+      : `${env.AI_SERVICE_URL}/`;
+    const res = await fetch(new URL('blur-privacy', aiBaseUrl), {
       method: 'POST',
       body: form,
       signal: AbortSignal.timeout(15_000)

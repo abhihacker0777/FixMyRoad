@@ -69,6 +69,7 @@ test('language toggle switches home page to Hindi and passes WCAG 2.1 AA checks'
   await page.goto('/');
   await page.getByRole('button', { name: /Switch language to Hindi/i }).click();
   await expect(page.getByRole('heading', { level: 1 })).toContainText('टूटी सड़क');
+  await page.waitForTimeout(450);
 
   const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
   expect(results.violations).toEqual([]);
