@@ -6,7 +6,7 @@ const AUTH_REQUIRED_PREFIXES = ['/report', '/track'];
 const OFFICER_PREFIXES = ['/authority'];
 const ADMIN_PREFIXES = ['/admin'];
 
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const needsAuth = AUTH_REQUIRED_PREFIXES.some(
     (p) => pathname === p || pathname.startsWith(`${p}/`)
