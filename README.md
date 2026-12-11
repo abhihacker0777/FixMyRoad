@@ -21,10 +21,13 @@ A full-stack civic road grievance and SLA tracking portal built with Next.js (Ap
 ## Local Development
 
 1. Start PostgreSQL and Redis (or use Docker):
+
    ```bash
    sudo systemctl enable --now postgresql redis-server
    ```
+
 2. Install dependencies, run Prisma migrations & seed, and start the dev server:
+
    ```bash
    cd web
    npm install
@@ -32,7 +35,9 @@ A full-stack civic road grievance and SLA tracking portal built with Next.js (Ap
    npm run prisma:seed
    npm run dev
    ```
+
 3. (Optional) Start the Python FastAPI privacy-blur service:
+
    ```bash
    cd ai
    uvicorn main:app --host 0.0.0.0 --port 8001
@@ -50,4 +55,4 @@ npm --prefix web run test:e2e
 
 ---
 
-Developed by **TeamHackInovate** · [LinkedIn](https://www.linkedin.com/in/abhihacker0777)
+Developed by **TeamHackInovate** · [LinkedIn](https://www.linkedin.com/in/abhihacker0777) . [LinkedIn](https://www.linkedin.com/in/thevarun019) . [LinkedIn](https://www.linkedin.com/in/tilak-4916523a5)
