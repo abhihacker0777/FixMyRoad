@@ -11,6 +11,7 @@ const nextConfig: NextConfig = {
   compress: true,
   output: 'standalone',
   images: {
+    unoptimized: true,
     formats: ['image/avif', 'image/webp']
   },
   allowedDevOrigins: ['127.0.0.1', 'localhost'],
