@@ -55,4 +55,4 @@ npm --prefix web run test:e2e
 
 ---
 
-Developed by **TeamHackInovate** · [Abhishek Sankhla](https://www.linkedin.com/in/abhihacker0777) . [Varun Bhardwaj](https://www.linkedin.com/in/thevarun019) . [Tilak Jain](https://www.linkedin.com/in/tilak-4916523a5)
+Developed by **TeamHackInovate** · [Abhishek Sankhla](https://www.linkedin.com/in/abhihacker0777) . [Tilak Jain](https://www.linkedin.com/in/tilak-4916523a5) . [Varun Bhardwaj](https://www.linkedin.com/in/thevarun019)
