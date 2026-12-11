@@ -15,3 +15,5 @@ __pycache__/
 playwright-report/
 test-results/
 coverage/
+dump.rdb
+web/public/uploads/*.jpg

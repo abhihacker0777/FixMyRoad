@@ -82,7 +82,17 @@ export const GovtFooter: React.FC = () => {
       <div className="fmr-footer-bottom py-2">
         <div className="container d-flex flex-wrap justify-content-between align-items-center gap-2 text-light opacity-75">
           <span>{t('footer_owned')}</span>
-          <span>{t('footer_gigw')}</span>
+          <span>
+            {t('footer_gigw')} •{' '}
+            <a
+              href="https://www.linkedin.com/in/abhihacker0777"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="link-light link-underline-opacity-50 link-underline-opacity-100-hover fw-semibold"
+            >
+              Developed by TeamHackInovate
+            </a>
+          </span>
         </div>
       </div>
     </footer>
